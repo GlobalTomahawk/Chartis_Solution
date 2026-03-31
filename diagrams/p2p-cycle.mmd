@@ -1,0 +1,21 @@
+%% Chartis Process Diagram
+%% Owner: Finance Team
+%% Effective Date: 2026-02-01
+%% Change Summary: Added 3-way match validation step and exception handling path
+%% Status: Approved
+%% Version: 2
+
+flowchart LR
+    PR["Purchase Requisition\n(Requestor)"]:::sap --> |"PO auto-generated"| PO
+    PO["Purchase Order\n(SAP MM)"]:::sap --> |"sent to vendor"| GR
+    GR["Goods Receipt\n(Warehouse)"]:::sap --> |"3-way match"| IV
+    IV{"Invoice\nVerification\n(SAP FI)"}:::decision --> |"matched ✓"| AP
+    IV --> |"mismatch ✗"| EX
+    EX["Exception Handling\n(AP Team)"]:::warning --> |"resolved"| AP
+    AP["Accounts Payable\n(SAP FI)"]:::sap --> |"F110 Payment Run"| PMT
+    PMT["Payment Complete\n(Bank Transfer)"]:::success
+
+    classDef sap fill:#1e3a5f,stroke:#00b4d8,color:#e8f4f8
+    classDef decision fill:#2a4a6b,stroke:#f4a261,color:#e8f4f8
+    classDef warning fill:#3a2a1e,stroke:#f4a261,color:#f4a261
+    classDef success fill:#1e3a2a,stroke:#00c896,color:#00c896

@@ -1,0 +1,70 @@
+relationship ab0c6f6e-1dc9-46e2-9576-5c710806afa5
+	joinOnDateBehavior: datePartOnly
+	fromColumn: NS2_Cases.Updated
+	toColumn: LocalDateTable_be62c0fa-029b-4ca0-844c-53b844b4a6c9.Date
+
+relationship 2988cb17-9a5b-427f-9ae9-41e8e5a09ee2
+	joinOnDateBehavior: datePartOnly
+	fromColumn: NS2_Cases.Resolved
+	toColumn: LocalDateTable_7bcffa38-d38c-462e-a1e6-902baafc8dfc.Date
+
+relationship edf1e605-e9a6-4372-a4a4-edf35bbeeed2
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'NS2_Change Requests'.'Requested by date'
+	toColumn: LocalDateTable_dfdd975e-2094-4239-87e4-695821ecceeb.Date
+
+relationship 5499477b-f5f3-4c8e-9c9d-18d3c3cab61b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'NS2_Change Requests'.'Planned start date'
+	toColumn: LocalDateTable_064f5741-fc0c-49ce-a45e-52c47fbdfe92.Date
+
+relationship e8c1e0c0-4c52-4464-a49b-83177b1cd239
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'NS2_Change Requests'.'Due date'
+	toColumn: LocalDateTable_26e40544-62fe-4691-bdcd-86bc8d88f60b.Date
+
+relationship 971dec67-67e5-4e4d-ae2a-a47d7d0757ea
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'NS2_Change Requests'.'Actual start date'
+	toColumn: LocalDateTable_6f34ac4d-a029-4646-872a-2c402aa17cc1.Date
+
+relationship 00bf28e9-4611-4a3d-b8e1-d69c7e597a2d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'NS2_Change Requests'.'Actual end date'
+	toColumn: LocalDateTable_3eb0d0dc-7fa6-4f2e-b67f-d1df5764d588.Date
+
+relationship c3d853e4-e3ad-4bf6-8ec4-1d5a05f70fa1
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'NS2_Change Requests'.'Planned end date'
+	toColumn: LocalDateTable_9e3f1a26-c682-4927-9ac6-cbfd13ce3f1d.Date
+
+relationship 44f47a8f-c0f5-4409-a353-d3e51c5cb67d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: NS2_Cases.Created
+	toColumn: LocalDateTable_9409efa3-1205-4b33-ab28-75ba47544b7e.Date
+
+relationship e6d12723-6d18-46e7-bc2a-48ee7e9e3471
+	joinOnDateBehavior: datePartOnly
+	fromColumn: '00. dimDate'.Date_NoTime
+	toColumn: LocalDateTable_02d67e2a-f7cf-4afd-83cb-6ad12ce5a152.Date
+
+relationship 58e573fd-6b20-475b-897f-68f48bd34dea
+	joinOnDateBehavior: datePartOnly
+	fromColumn: '00. dimDate'.Date
+	toColumn: LocalDateTable_5fe271f4-834c-4e26-993b-297e6e28faed.Date
+
+relationship 59df1831-daa8-a219-735e-08f89cd3c3ec
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: 'NS2_Change Requests'.Opened
+	toColumn: '00. dimDate'.Date
+
+relationship 67699af0-3a13-4ace-acee-7be04c6f6de7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: NS2_Cases.Created_On_Date
+	toColumn: LocalDateTable_c6054da7-49d8-4dfe-a8f4-f5fb41e58ba1.Date
+
+relationship 6a60836c-34f6-560c-07e0-97618e1d6d2d
+	fromColumn: NS2_Cases.'Created On-Date'
+	toColumn: '00. dimDate'.Date_NoTime
+

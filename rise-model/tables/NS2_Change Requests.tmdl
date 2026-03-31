@@ -1,0 +1,254 @@
+table 'NS2_Change Requests'
+	lineageTag: 14c7110e-c510-4211-9565-c6ebf1118264
+
+	column 'Source.Name'
+		dataType: string
+		lineageTag: 2ddde367-9596-4792-8460-83976fce010c
+		summarizeBy: none
+		sourceColumn: Source.Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Number
+		dataType: string
+		lineageTag: 53367a8f-3513-4f6b-9ddd-859bb64ce86a
+		summarizeBy: none
+		sourceColumn: Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column Company
+		dataType: string
+		lineageTag: 50d8f531-ac59-412a-afb7-aeca5c691cc1
+		summarizeBy: none
+		sourceColumn: Company
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Short description'
+		dataType: string
+		lineageTag: 096286e5-790a-4344-b762-33c7355c0462
+		summarizeBy: none
+		sourceColumn: Short description
+
+		annotation SummarizationSetBy = Automatic
+
+	column Type
+		dataType: string
+		lineageTag: 072b5ee9-8d04-4c57-af32-7e2cc7ae6188
+		summarizeBy: none
+		sourceColumn: Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		dataType: string
+		lineageTag: aa3408bf-9fb6-49a6-92b9-de46dee9db8c
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = Automatic
+
+	column Opened
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: fef8c7c8-6cc1-45e7-8eaf-3b727a8c9c8b
+		summarizeBy: none
+		sourceColumn: Opened
+
+		annotation SummarizationSetBy = Automatic
+
+	column System
+		dataType: string
+		lineageTag: c7f24548-704e-4535-a019-66742d66772e
+		summarizeBy: none
+		sourceColumn: System
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer Ticket#'
+		dataType: string
+		lineageTag: ef46ca4a-69b3-4f82-a1a5-5e46afdfd784
+		summarizeBy: none
+		sourceColumn: Customer Ticket#
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Requested by'
+		dataType: string
+		lineageTag: 6349449d-a6c0-416c-a338-b1a897b2db19
+		summarizeBy: none
+		sourceColumn: Requested by
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Requested by date'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 092c7d9b-5bbd-4f84-8447-17cfb991e622
+		summarizeBy: none
+		sourceColumn: Requested by date
+
+		variation Variation
+			isDefault
+			relationship: edf1e605-e9a6-4372-a4a4-edf35bbeeed2
+			defaultHierarchy: LocalDateTable_dfdd975e-2094-4239-87e4-695821ecceeb.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Planned start date'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: b35f6c48-3eeb-46db-82f8-b3b03d151523
+		summarizeBy: none
+		sourceColumn: Planned start date
+
+		variation Variation
+			isDefault
+			relationship: 5499477b-f5f3-4c8e-9c9d-18d3c3cab61b
+			defaultHierarchy: LocalDateTable_064f5741-fc0c-49ce-a45e-52c47fbdfe92.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Parent
+		dataType: string
+		lineageTag: b72e1d98-d57f-41bf-8ef6-9555c6c689cf
+		summarizeBy: none
+		sourceColumn: Parent
+
+		annotation SummarizationSetBy = Automatic
+
+	column Priority
+		dataType: string
+		lineageTag: 5649302b-7d50-45ae-9fcc-dace806b17f8
+		summarizeBy: none
+		sourceColumn: Priority
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ST CDO Area'
+		dataType: string
+		lineageTag: 6de26a24-0582-4b04-a62a-c6546807e553
+		summarizeBy: none
+		sourceColumn: ST CDO Area
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ST CDO Sub Area'
+		dataType: string
+		lineageTag: 6b144ab6-7a82-42d1-876a-9d043a44defe
+		summarizeBy: none
+		sourceColumn: ST CDO Sub Area
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ST CDO Category'
+		dataType: string
+		lineageTag: 83365951-2e67-41b1-9e7f-a7e0ff302147
+		summarizeBy: none
+		sourceColumn: ST CDO Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Due date'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 7ab6817f-e146-4866-beac-4cee4d0cccae
+		summarizeBy: none
+		sourceColumn: Due date
+
+		variation Variation
+			isDefault
+			relationship: e8c1e0c0-4c52-4464-a49b-83177b1cd239
+			defaultHierarchy: LocalDateTable_26e40544-62fe-4691-bdcd-86bc8d88f60b.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Actual start date'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 4a8d7cb1-5b41-4c4c-9765-157efb169c5e
+		summarizeBy: none
+		sourceColumn: Actual start date
+
+		variation Variation
+			isDefault
+			relationship: 971dec67-67e5-4e4d-ae2a-a47d7d0757ea
+			defaultHierarchy: LocalDateTable_6f34ac4d-a029-4646-872a-2c402aa17cc1.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Actual end date'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 724db598-ffe8-42e2-a59c-698ac4bd5f97
+		summarizeBy: none
+		sourceColumn: Actual end date
+
+		variation Variation
+			isDefault
+			relationship: 00bf28e9-4611-4a3d-b8e1-d69c7e597a2d
+			defaultHierarchy: LocalDateTable_3eb0d0dc-7fa6-4f2e-b67f-d1df5764d588.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Actual hrs'
+		dataType: double
+		lineageTag: 0b6f88ca-21a8-449b-a36c-67698026d310
+		summarizeBy: sum
+		sourceColumn: Actual hrs
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Planned end date'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: c33ee8d5-2fce-44bf-8943-9ca2f871506a
+		summarizeBy: none
+		sourceColumn: Planned end date
+
+		variation Variation
+			isDefault
+			relationship: c3d853e4-e3ad-4bf6-8ec4-1d5a05f70fa1
+			defaultHierarchy: LocalDateTable_9e3f1a26-c682-4927-9ac6-cbfd13ce3f1d.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Close code'
+		dataType: string
+		lineageTag: 9d1e9b5f-89fa-41c7-9393-57dcba2f110f
+		summarizeBy: none
+		sourceColumn: Close code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Additional information'
+		dataType: string
+		lineageTag: ad838d5f-6f8e-41b6-96ab-18497d46f5ac
+		summarizeBy: none
+		sourceColumn: Additional information
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'NS2_Change Requests' = m
+		mode: import
+		source =
+				let
+				    Source = SharePoint.Files("https://microsoft.sharepoint.com/teams/MSFTSAPRISETeamCollab/", [ApiVersion = 15]),
+				    #"Filtered Rows" = Table.SelectRows(Source, each ([Folder Path] = "https://microsoft.sharepoint.com/teams/MSFTSAPRISETeamCollab/Shared Documents/Documents/00. Governance Content & Artifacts/03. SAP NS2 Ticket & Case Data/") and ([Name] = "NS2 Tickets_Change Requests.xlsx")),
+				    #"Filtered Hidden Files1" = Table.SelectRows(#"Filtered Rows", each [Attributes]?[Hidden]? <> true),
+				    #"Filtered Hidden Files2" = Table.SelectRows(#"Filtered Hidden Files1", each [Attributes]?[Hidden]? <> true),
+				    #"Invoke Custom Function1" = Table.AddColumn(#"Filtered Hidden Files2", "Transform File (4)", each #"Transform File (4)"([Content])),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Invoke Custom Function1", {"Name", "Source.Name"}),
+				    #"Removed Other Columns1" = Table.SelectColumns(#"Renamed Columns1", {"Source.Name", "Transform File (4)"}),
+				    #"Expanded Table Column1" = Table.ExpandTableColumn(#"Removed Other Columns1", "Transform File (4)", Table.ColumnNames(#"Transform File (4)"(#"Sample File (4)"))),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Table Column1",{{"Source.Name", type text}, {"Number", type text}, {"Company", type text}, {"Short description", type text}, {"Type", type text}, {"State", type text}, {"Opened", type datetime}, {"System", type text}, {"Customer Ticket#", type text}, {"Requested by", type text}, {"Requested by date", type datetime}, {"Planned start date", type datetime}, {"Parent", type text}, {"Priority", type text}, {"ST CDO Area", type text}, {"ST CDO Sub Area", type text}, {"ST CDO Category", type text}, {"Due date", type datetime}, {"Actual start date", type datetime}, {"Actual end date", type datetime}, {"Actual hrs", type number}, {"Planned end date", type datetime}, {"Close code", type text}, {"Additional information", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

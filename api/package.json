@@ -1,0 +1,8 @@
+{
+  "name": "chartis-api",
+  "version": "1.0.0",
+  "description": "Server-side proxy for Chartis AI requests",
+  "engines": {
+    "node": ">=18"
+  }
+}

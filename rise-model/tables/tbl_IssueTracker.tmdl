@@ -1,0 +1,279 @@
+table tbl_IssueTracker
+	lineageTag: 474d5190-3a60-419d-9d8b-2ca6ca5558c6
+
+	column 'RISE ISSUE ID'
+		dataType: string
+		lineageTag: 69bc65a8-49c2-41e6-ad55-c3379a6bba30
+		summarizeBy: none
+		sourceColumn: RISE ISSUE ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column PRIORITY
+		dataType: string
+		lineageTag: 7a3117d2-7482-4689-96b3-156eb803909e
+		summarizeBy: none
+		sourceColumn: PRIORITY
+
+		annotation SummarizationSetBy = Automatic
+
+	column AREA
+		dataType: string
+		lineageTag: 16bbe798-e252-4f09-a64b-a5c8bca62d1d
+		summarizeBy: none
+		sourceColumn: AREA
+
+		annotation SummarizationSetBy = Automatic
+
+	column SOURCE
+		dataType: string
+		lineageTag: 7441fdff-4ca1-4387-b14d-5c716843fc32
+		summarizeBy: none
+		sourceColumn: SOURCE
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'CURRENT STATUS'
+		dataType: string
+		lineageTag: 9adb5bc8-3735-4e94-b369-65172113d92d
+		summarizeBy: none
+		sourceColumn: CURRENT STATUS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation __PBI_SemanticLinks = [{"LinkTarget":{"TableName":"tbl_IssueTracker","TableItemName":"CURRENT STATUS (groups)","ObjectType":4},"LinkType":"UsedInGroup"}]
+
+	column Category
+		dataType: string
+		lineageTag: 6cb3776c-2ab3-4306-b350-b2e02e6abf4e
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation __PBI_SemanticLinks = [{"LinkTarget":{"TableName":"tbl_IssueTracker","TableItemName":"Category (groups)","ObjectType":4},"LinkType":"UsedInGroup"}]
+
+	column 'REVISED  STATUS'
+		dataType: string
+		lineageTag: ca6ca1e2-8b4e-4b0b-857b-e20a8bf8d865
+		summarizeBy: none
+		sourceColumn: REVISED  STATUS
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'MICROSOFT REQUIREMENT'
+		dataType: string
+		lineageTag: 1592e750-3fc1-47eb-a816-6120586a2b36
+		summarizeBy: none
+		sourceColumn: MICROSOFT REQUIREMENT
+
+		annotation SummarizationSetBy = Automatic
+
+	column ECS
+		dataType: string
+		lineageTag: 55b471e0-e0cf-4805-8e68-8375f4a3384a
+		summarizeBy: none
+		sourceColumn: ECS
+
+		annotation SummarizationSetBy = Automatic
+
+	column EOS
+		dataType: string
+		lineageTag: 20896622-163b-42d9-9fa3-a98e7b00d0fa
+		summarizeBy: none
+		sourceColumn: EOS
+
+		annotation SummarizationSetBy = Automatic
+
+	column NS2
+		dataType: string
+		lineageTag: 217d226c-0418-4ecb-ade4-abe9771f49e3
+		summarizeBy: none
+		sourceColumn: NS2
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'NEXT STEPS'
+		dataType: string
+		lineageTag: 3a749601-c82c-4ccf-b74e-df8e8eab3417
+		summarizeBy: none
+		sourceColumn: NEXT STEPS
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'MICROSOFT FEEDBACK'
+		dataType: string
+		lineageTag: a8c51c34-98a7-467e-a2ee-1e21d627d045
+		summarizeBy: none
+		sourceColumn: MICROSOFT FEEDBACK
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Owner (s)'
+		dataType: string
+		lineageTag: 77376d32-7112-4e1f-9121-0b432b604421
+		summarizeBy: none
+		sourceColumn: Owner (s)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Next Step Action Owner'
+		dataType: string
+		lineageTag: af67e98b-97e5-449b-b29e-da1bc3060ffb
+		summarizeBy: none
+		sourceColumn: Next Step Action Owner
+
+		annotation SummarizationSetBy = Automatic
+
+	column Notes
+		dataType: string
+		lineageTag: fa7355b6-acf9-42c1-8651-e80749d40167
+		summarizeBy: none
+		sourceColumn: Notes
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'RAID Logged Date'
+		dataType: string
+		lineageTag: 612777c6-53a2-4271-9f0d-5dffca659035
+		summarizeBy: none
+		sourceColumn: RAID Logged Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Days Outstanding'
+		dataType: string
+		lineageTag: de49e80d-3986-4e95-ae51-2ce296eacddd
+		summarizeBy: none
+		sourceColumn: Days Outstanding
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Target ETA'
+		dataType: string
+		lineageTag: d7416401-7cf9-468f-b038-7170be666fb8
+		summarizeBy: none
+		sourceColumn: Target ETA
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'CURRENT STATUS (groups)' =
+			SWITCH(
+				TRUE,
+				ISBLANK('tbl_IssueTracker'[CURRENT STATUS]),
+				"(Blank)",
+				'tbl_IssueTracker'[CURRENT STATUS] IN {"01 - Open (General)",
+					"02 - Open (Pending ECS Analysis)",
+					"03 - Open (Pending MSFT Decision)",
+					"04 - In Progress"},
+				"1_OPEN",
+				'tbl_IssueTracker'[CURRENT STATUS] IN {"06 - Closed"},
+				"2_CLOSED",
+				'tbl_IssueTracker'[CURRENT STATUS]
+			)
+		lineageTag: a432f19c-07bf-4407-966b-9e09b153daca
+		summarizeBy: none
+
+		extendedProperty GroupingMetadata = {"version":0,"groupedColumns":[{"Column":{"Expression":{"SourceRef":{"Entity":"tbl_IssueTracker"}},"Property":"CURRENT STATUS"}}]}
+
+		annotation GroupingDesignState = {"Version":0,"Sources":[{"Name":"t","Entity":"tbl_IssueTracker"}],"GroupedColumns":[{"Column":{"Expression":{"SourceRef":{"Source":"t"}},"Property":"CURRENT STATUS"}}],"GroupItems":[{"DisplayName":"(Blank)","BlankDefaultPlaceholder":true},{"DisplayName":"1_OPEN","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"t"}},"Property":"CURRENT STATUS"}}],"Values":[[{"Literal":{"Value":"'01 - Open (General)'"}}],[{"Literal":{"Value":"'02 - Open (Pending ECS Analysis)'"}}],[{"Literal":{"Value":"'03 - Open (Pending MSFT Decision)'"}}],[{"Literal":{"Value":"'04 - In Progress'"}}]]}}},{"DisplayName":"2_CLOSED","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"t"}},"Property":"CURRENT STATUS"}}],"Values":[[{"Literal":{"Value":"'06 - Closed'"}}]]}}}]}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lead Assignment'
+		dataType: string
+		lineageTag: 686095f1-5f53-40c4-8ca3-73330b844b8a
+		summarizeBy: none
+		sourceColumn: Lead Assignment
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Microsoft [Corp or Fed?]'
+		dataType: string
+		lineageTag: 43bf9c2d-df7d-48be-938f-9daa0f16209a
+		summarizeBy: none
+		sourceColumn: Microsoft [Corp or Fed?]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Scope
+		dataType: string
+		lineageTag: c490ea98-504d-4334-9de5-16136aee34e4
+		summarizeBy: none
+		sourceColumn: Scope
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Key Decision or Outcome'
+		dataType: string
+		lineageTag: 7f783e55-a388-4c11-b97e-63101b4ee88d
+		summarizeBy: none
+		sourceColumn: Key Decision or Outcome
+
+		annotation SummarizationSetBy = Automatic
+
+	column '2025 Relevant?'
+		dataType: string
+		lineageTag: 053daebc-e489-47a2-9546-f841c9fb2e08
+		summarizeBy: none
+		sourceColumn: 2025 Relevant?
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID
+		dataType: string
+		lineageTag: 0ac855aa-8141-4e3b-90bf-c012cde80afb
+		summarizeBy: none
+		sourceColumn: ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Category (groups)' =
+			SWITCH(
+				TRUE,
+				ISBLANK('tbl_IssueTracker'[Category]),
+				"(Blank)",
+				'tbl_IssueTracker'[Category] IN {"Service Level Agreements (SLA)"},
+				"01_Service Level Agreements/Obj (SLA & SLO )",
+				'tbl_IssueTracker'[Category] IN {"High Availability & Disaster Recovery"},
+				"02_High Availability & Disaster Recovery",
+				'tbl_IssueTracker'[Category] IN {"System Maintenance & Patching"},
+				"02_System Maintenance & Patching",
+				'tbl_IssueTracker'[Category] IN {"Architecture & Feasibility"},
+				"03_Architecture & Feasibility",
+				'tbl_IssueTracker'[Category] IN {"Compliance & Shared Responsibility"},
+				"04_Compliance & Shared Responsibility",
+				'tbl_IssueTracker'[Category] IN {"System Delivery & Timelines"},
+				"05_System Delivery & Timelines",
+				'tbl_IssueTracker'[Category] IN {"Communication & Notifications"},
+				"06_Communication & Notifications",
+				'tbl_IssueTracker'[Category] IN {"System Migration"},
+				"08_System Migration",
+				'tbl_IssueTracker'[Category] IN {"Quality"},
+				"10_Quality",
+				'tbl_IssueTracker'[Category]
+			)
+		lineageTag: d02d2a4c-d96b-4589-bf14-f1754bc624e2
+		summarizeBy: none
+
+		extendedProperty GroupingMetadata = {"version":0,"groupedColumns":[{"Column":{"Expression":{"SourceRef":{"Entity":"tbl_IssueTracker"}},"Property":"Category"}}]}
+
+		annotation GroupingDesignState = {"Version":0,"Sources":[{"Name":"t","Entity":"tbl_IssueTracker"}],"GroupedColumns":[{"Column":{"Expression":{"SourceRef":{"Source":"t"}},"Property":"Category"}}],"GroupItems":[{"DisplayName":"(Blank)","BlankDefaultPlaceholder":true},{"DisplayName":"01_Service Level Agreements/Obj (SLA & SLO )","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"t"}},"Property":"Category"}}],"Values":[[{"Literal":{"Value":"'Service Level Agreements (SLA)'"}}]]}}},{"DisplayName":"02_High Availability & Disaster Recovery","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"t"}},"Property":"Category"}}],"Values":[[{"Literal":{"Value":"'High Availability & Disaster Recovery'"}}]]}}},{"DisplayName":"02_System Maintenance & Patching","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"t"}},"Property":"Category"}}],"Values":[[{"Literal":{"Value":"'System Maintenance & Patching'"}}]]}}},{"DisplayName":"03_Architecture & Feasibility","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"t"}},"Property":"Category"}}],"Values":[[{"Literal":{"Value":"'Architecture & Feasibility'"}}]]}}},{"DisplayName":"04_Compliance & Shared Responsibility","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"t"}},"Property":"Category"}}],"Values":[[{"Literal":{"Value":"'Compliance & Shared Responsibility'"}}]]}}},{"DisplayName":"05_System Delivery & Timelines","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"t"}},"Property":"Category"}}],"Values":[[{"Literal":{"Value":"'System Delivery & Timelines'"}}]]}}},{"DisplayName":"06_Communication & Notifications","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"t"}},"Property":"Category"}}],"Values":[[{"Literal":{"Value":"'Communication & Notifications'"}}]]}}},{"DisplayName":"08_System Migration","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"t"}},"Property":"Category"}}],"Values":[[{"Literal":{"Value":"'System Migration'"}}]]}}},{"DisplayName":"10_Quality","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"t"}},"Property":"Category"}}],"Values":[[{"Literal":{"Value":"'Quality'"}}]]}}}]}
+
+		annotation SummarizationSetBy = Automatic
+
+	partition tbl_IssueTracker = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(Web.Contents("https://microsoft.sharepoint.com/teams/MSFTSAPRISETeamCollab/Shared%20Documents/Documents/RISE%20Operations%20and%20Technical%20Analysis/SAP_MSFT_Alignment_Tracker.xlsx"), null, true),
+				    tbl_IssueTracker_Table = Source{[Item="tbl_IssueTracker",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(tbl_IssueTracker_Table,{ {"RISE ISSUE ID", type text}, {"PRIORITY", type text}, {"AREA", type text}, {"SOURCE", type text}, {"CURRENT STATUS", type text}, {"Category", type text}, {"REVISED  STATUS", type any}, {"MICROSOFT REQUIREMENT", type text}, {"ECS", type text}, {"EOS", type text}, {"NS2", type text}, {"NEXT STEPS", type text}, {"MICROSOFT FEEDBACK", type text}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each ([MICROSOFT REQUIREMENT] <> null))
+				in
+				    #"Filtered Rows"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

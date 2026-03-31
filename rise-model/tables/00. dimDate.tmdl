@@ -1,0 +1,121 @@
+table '00. dimDate'
+	lineageTag: c73437f7-7d55-440e-a353-c7c525a149fb
+
+	column Date
+		formatString: Short Date
+		lineageTag: add2a701-c96f-4838-be6a-dbfe24148eb2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		variation Variation
+			isDefault
+			relationship: 58e573fd-6b20-475b-897f-68f48bd34dea
+			defaultHierarchy: LocalDateTable_5fe271f4-834c-4e26-993b-297e6e28faed.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fiscal Year'
+		formatString: 0
+		lineageTag: deacc44f-4c9d-4582-8883-ebed603ebe92
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Fiscal Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fiscal Period'
+		formatString: 0
+		lineageTag: d8b7ae81-7d45-453b-b5c3-f200fa27947c
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Fiscal Period]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		lineageTag: 2bd22baf-d2b4-495f-9dee-7d4f285b1f25
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fiscal Quarter'
+		lineageTag: d1907937-335f-47c0-95f5-b130011a30d7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Fiscal Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekdayNo
+		formatString: 0
+		lineageTag: 3bc593f8-0414-434c-b4b7-5db3c3f01c96
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [WeekdayNo]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Weekday
+		lineageTag: 9fd223e6-397d-4c5e-a689-aabf7a70c689
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Weekday]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Period
+		lineageTag: 72274d16-a0f4-4d89-b6e7-964f42ac09c0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Period]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date_NoTime = '00. dimDate'[Date]
+		formatString: Short Date
+		lineageTag: 90038e4b-8450-449b-aa04-e9519b863887
+		summarizeBy: none
+
+		variation Variation
+			isDefault
+			relationship: e6d12723-6d18-46e7-bc2a-48ee7e9e3471
+			defaultHierarchy: LocalDateTable_02d67e2a-f7cf-4afd-83cb-6ad12ce5a152.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition '00. dimDate' = calculated
+		mode: import
+		source = ```
+				
+				VAR _MinYear = 2023
+				VAR _MaxYear = 2026
+				VAR _Dates = CALENDAR(DATE(_MinYear,1,1),DATE(_MaxYear,12,31))
+				VAR _CalendarTbl =
+				ADDCOLUMNS(
+				    _Dates,
+				    "Fiscal Year", IF(MONTH([Date]) >= 7, YEAR([Date]) + 1, YEAR([Date])),
+				    "Fiscal Period", IF(MONTH([Date]) >= 7, MONTH([Date]) - 6, MONTH([Date]) + 6),
+				    "Month", FORMAT([Date], "MMM"),
+				    "Fiscal Quarter", 
+				        SWITCH(
+				            TRUE(),
+				            IF(MONTH([Date]) >= 7, MONTH([Date]) - 6, MONTH([Date]) + 6) IN {1, 2, 3}, "Q1",
+				            IF(MONTH([Date]) >= 7, MONTH([Date]) - 6, MONTH([Date]) + 6) IN {4, 5, 6}, "Q2",
+				            IF(MONTH([Date]) >= 7, MONTH([Date]) - 6, MONTH([Date]) + 6) IN {7, 8, 9}, "Q3",
+				            IF(MONTH([Date]) >= 7, MONTH([Date]) - 6, MONTH([Date]) + 6) IN {10, 11, 12}, "Q4"
+				        ),
+				    "WeekdayNo", WEEKDAY([Date]),
+				    "Weekday", FORMAT([Date], "DDD"),
+				    "Period", IF(MONTH([Date]) >= 7, MONTH([Date]) - 6, MONTH([Date]) + 6) & "-" &  IF(MONTH([Date]) >= 7, YEAR([Date]) + 1, YEAR([Date]))
+				)
+				RETURN
+				_CalendarTbl
+				```
+
+	annotation PBI_Id = ada3e2bb000243ce9b01a373f8b021d2
+

@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chartis — Diagram Studio</title>
+  <style>
+    :root {
+      --bg: #0d1b2a;
+      --surface: #1a2d42;
+      --surface2: #1e3a5f;
+      --accent: #00b4d8;
+      --text: #e8f4f8;
+      --text-dim: #7a9eb8;
+      --border: #2a4a6b;
+      --success: #00c896;
+      --warning: #f4a261;
+      --error: #e63946;
+      --mono: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* HEADER */
+    .header {
+      background: var(--surface);
+      border-bottom: 2px solid var(--accent);
+      padding: 0 20px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .logo { font-size: 20px; font-weight: 700; color: var(--accent); letter-spacing: -0.5px; text-decoration: none; }
+    .logo-pipe { color: var(--border); margin: 0 4px; }
+    .logo-sub { font-size: 12px; color: var(--text-dim); }
+    .header-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+    .tag { font-size: 10px; background: rgba(0,180,216,0.12); border: 1px solid rgba(0,180,216,0.4); color: var(--accent); padding: 2px 10px; border-radius: 12px; font-weight: 600; letter-spacing: 0.5px; }
+
+    /* MAIN */
+    .main { display: flex; flex: 1; overflow: hidden; }
+
+    /* EDITOR */
+    .editor-pane { width: 400px; flex-shrink: 0; display: flex; flex-direction: column; border-right: 1px solid var(--border); }
+    .pane-label { background: var(--surface); border-bottom: 1px solid var(--border); padding: 6px 16px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); display: flex; align-items: center; gap: 6px; }
+    .editor-bar { padding: 8px 12px; display: flex; gap: 6px; border-bottom: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; }
+    .editor-textarea {
+      flex: 1; background: #080f1a; color: #a8cce4;
+      font-family: var(--mono); font-size: 12.5px; line-height: 1.65;
+      border: none; outline: none; padding: 14px; resize: none; tab-size: 2;
+    }
+    .editor-textarea::placeholder { color: #1e3a5f; }
+
+    /* CHANGELOG */
+    .changelog { background: var(--surface); border-top: 1px solid var(--border); padding: 10px 14px; font-size: 11px; flex-shrink: 0; }
+    .cl-title { color: var(--accent); font-weight: 700; margin-bottom: 7px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; }
+    .cl-row { display: flex; gap: 8px; margin-bottom: 3px; align-items: flex-start; }
+    .cl-key { color: var(--text-dim); min-width: 96px; flex-shrink: 0; }
+    .cl-val { color: var(--text); }
+    .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 10px; font-weight: 700; }
+    .b-approved { background: var(--badge-approved-bg, rgba(0,200,150,0.12)); color: var(--badge-approved-text, #00c896); border: 1px solid var(--badge-approved-border, rgba(0,200,150,0.3)); }
+    .b-draft    { background: var(--badge-draft-bg,    rgba(244,162,97,0.12)); color: var(--badge-draft-text,    #f4a261); border: 1px solid var(--badge-draft-border,    rgba(244,162,97,0.3)); }
+    .b-archived { background: var(--badge-archived-bg, rgba(122,158,184,0.1)); color: var(--badge-archived-text, #7a9eb8); border: 1px solid var(--badge-archived-border, #2a4a6b); }
+    .b-ingested { background: var(--badge-ingested-bg, rgba(135,100,184,0.12)); color: var(--badge-ingested-text, #c0a0f0); border: 1px solid var(--badge-ingested-border, rgba(135,100,184,0.4)); }
+
+    /* RENDERER */
+    .renderer-pane { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+    .renderer-bar { padding: 7px 14px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); background: var(--surface); flex-shrink: 0; flex-wrap: wrap; }
+    .search-wrap { position: relative; }
+    .search-input {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 5px 10px 5px 28px; border-radius: 4px; font-size: 12px; width: 175px;
+      outline: none; font-family: inherit;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .search-icon { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: var(--text-dim); font-size: 11px; pointer-events: none; }
+    .search-count { font-size: 11px; color: var(--text-dim); min-width: 60px; }
+    .sep { width: 1px; height: 20px; background: var(--border); flex-shrink: 0; }
+    .zoom-row { display: flex; gap: 4px; align-items: center; margin-left: auto; }
+    .zoom-pct { font-size: 11px; color: var(--text-dim); min-width: 36px; text-align: center; }
+
+    .diagram-area { flex: 1; overflow: hidden; position: relative; cursor: default; }
+    .diagram-canvas { width: 100%; height: 100%; overflow: hidden; position: relative; }
+    .diagram-wrapper { position: absolute; top: 50%; left: 50%; transform-origin: center center; }
+    #diagram-output svg { display: block; }
+
+    /* INFO BAR */
+    .info-bar {
+      border-top: 1px solid var(--border); padding: 7px 16px;
+      background: rgba(0,180,216,0.05); font-size: 12px;
+      display: flex; align-items: center; gap: 14px; min-height: 36px; flex-shrink: 0;
+    }
+    .info-bar.empty .info-name { color: var(--text-dim); font-size: 11px; }
+    .info-label { color: var(--text-dim); font-size: 11px; flex-shrink: 0; }
+    .info-name { color: var(--accent); font-weight: 600; }
+    .info-meta { color: var(--text-dim); font-size: 11px; }
+    .btn-clear { margin-left: auto; cursor: pointer; color: var(--text-dim); font-size: 11px; text-decoration: underline; border: none; background: none; font-family: inherit; padding: 0; }
+    .btn-clear:hover { color: var(--text); }
+
+    /* EMPTY / ERROR */
+    .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-dim); gap: 12px; pointer-events: none; }
+    .empty-icon { font-size: 48px; opacity: 0.2; }
+    .empty-msg { font-size: 14px; opacity: 0.6; }
+    .empty-sub { font-size: 12px; opacity: 0.35; }
+    .err-box { background: rgba(230,57,70,0.08); border: 1px solid rgba(230,57,70,0.3); color: #ff8a93; padding: 16px; border-radius: 6px; font-family: var(--mono); font-size: 12px; margin: 24px; white-space: pre-wrap; }
+
+    /* TOOLTIP */
+    .tooltip {
+      position: fixed; background: var(--surface); border: 1px solid var(--accent);
+      border-radius: 8px; padding: 10px 14px; font-size: 12px; max-width: 260px;
+      pointer-events: none; z-index: 1000; box-shadow: 0 4px 24px rgba(0,0,0,0.6); display: none;
+    }
+    .tt-title { font-weight: 700; color: var(--accent); margin-bottom: 5px; font-size: 13px; }
+    .tt-row { color: var(--text-dim); margin-bottom: 2px; font-size: 11px; }
+    .tt-row b { color: var(--text); }
+    .tt-hint { color: var(--text-dim); font-size: 10px; margin-top: 6px; border-top: 1px solid var(--border); padding-top: 5px; opacity: 0.6; }
+
+    /* BUTTONS */
+    .btn {
+      padding: 5px 13px; border: none; border-radius: 4px; font-size: 12px;
+      font-weight: 600; cursor: pointer; font-family: inherit; white-space: nowrap;
+      transition: all 0.12s; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #12c8f0; }
+    .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--border); }
+    .btn-toggle { background: var(--surface2); color: var(--text-dim); border: 1px solid var(--border); }
+    .btn-toggle.on { background: rgba(0,180,216,0.12); color: var(--accent); border-color: rgba(0,180,216,0.4); }
+    .btn-icon { background: var(--surface2); color: var(--text); border: 1px solid var(--border); width: 28px; height: 28px; padding: 0; border-radius: 4px; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: inherit; transition: background 0.12s; }
+    .btn-icon:hover { background: var(--border); }
+
+    /* DROPDOWN */
+    .dropdown { position: relative; }
+    .dropdown-menu { position: absolute; top: calc(100% + 4px); left: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 4px 0; min-width: 210px; z-index: 300; box-shadow: 0 4px 20px rgba(0,0,0,0.5); display: none; }
+    .dropdown-menu.open { display: block; }
+    .dd-item { padding: 8px 14px; font-size: 12px; cursor: pointer; color: var(--text); width: 100%; text-align: left; border: none; background: none; font-family: inherit; display: flex; flex-direction: column; gap: 2px; }
+    .dd-item:hover { background: var(--surface2); color: var(--accent); }
+    .dd-sub { font-size: 10px; color: var(--text-dim); }
+    .dd-sep { border-top: 1px solid var(--border); margin: 4px 0; }
+
+    /* SVG INTERACTIVE */
+    #diagram-output .node { cursor: pointer; }
+    #diagram-output .node.dimmed { opacity: 0.1; }
+    #diagram-output .node.highlighted > * { filter: drop-shadow(0 0 8px rgba(0,180,216,0.6)); }
+    #diagram-output .edgePath.dimmed { opacity: 0.08; }
+    #diagram-output .node.search-match > * { filter: drop-shadow(0 0 7px rgba(244,162,97,0.8)); }
+
+    @keyframes dash-flow { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
+    .flow-on .edgePath path, .flow-on .flowchart-link {
+      stroke-dasharray: 10 5;
+      animation: dash-flow 0.9s linear infinite;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: var(--surface);
+      border-left: 3px solid var(--success); color: var(--text);
+      padding: 10px 18px; border-radius: 6px; font-size: 13px; z-index: 3000;
+      transform: translateY(80px); opacity: 0; transition: all 0.25s ease; pointer-events: none;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    .back-link { color: var(--text-dim); text-decoration: none; font-size: 12px; display: flex; align-items: center; gap: 4px; }
+    .back-link:hover { color: var(--accent); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── STUDIO v2 TABS ── */
+    .tab-switcher { display:flex; gap:2px; margin:0 16px; }
+    .tab-btn { background:none; color:var(--text-dim); border:none; border-bottom:2px solid transparent; padding:0 14px; height:52px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; transition:all 0.15s; white-space:nowrap; }
+    .tab-btn:hover { color:var(--text); }
+    .tab-btn.active { color:var(--accent); border-bottom-color:var(--accent); }
+
+    /* ── STUDIO v2 PANE ── */
+    .v2-pane { display:none; flex:1; flex-direction:column; overflow:hidden; }
+    .v2-pane.active { display:flex; }
+    .v2-sbar { background:var(--surface); border-bottom:1px solid var(--border); padding:8px 20px; display:flex; align-items:center; gap:10px; flex-shrink:0; min-height:44px; }
+    .v2-sfields { display:none; align-items:center; gap:8px; flex:1; flex-wrap:wrap; }
+    .v2-sfields.open { display:flex; }
+    .v2-si { background:var(--bg); border:1px solid var(--border); color:var(--text); padding:5px 10px; border-radius:4px; font-size:12px; font-family:inherit; outline:none; }
+    .v2-si:focus { border-color:var(--accent); }
+    .v2-si.ep { flex:1; min-width:240px; }
+    .v2-si.key { width:190px; }
+    .v2-si-lbl { font-size:11px; color:var(--text-dim); flex-shrink:0; }
+    .v2-body { flex:1; display:flex; overflow:hidden; }
+    .v2-left { width:420px; flex-shrink:0; display:flex; flex-direction:column; border-right:1px solid var(--border); overflow-y:auto; }
+    .v2-right { flex:1; display:flex; flex-direction:row; overflow:hidden; min-width:0; }
+    .v2-code-pane    { width:420px; flex-shrink:0; display:flex; flex-direction:column; border-right:1px solid var(--border); overflow:hidden; }
+    .v2-preview-pane { flex:1; display:flex; flex-direction:column; overflow:hidden; min-width:0; background:var(--bg); }
+    .v2-preview-bar { background:var(--surface); border-bottom:1px solid var(--border); padding:5px 10px; display:flex; align-items:center; gap:6px; flex-shrink:0; }
+    .v2-zoom-pct { font-size:11px; color:var(--text-dim); min-width:38px; text-align:center; }
+
+    /* ── V2 FULLSCREEN OVERLAY ── removed — replaced with fit-to-pane */
+    .v2-preview-body { flex:1; overflow:auto; display:flex; align-items:center; justify-content:center; padding:20px; position:relative; }
+    .v2-preview-empty { color:var(--text-dim); display:flex; flex-direction:column; align-items:center; gap:10px; pointer-events:none; }
+    #v2-preview-svg svg { display:block; max-width:100%; height:auto; }
+    .v2-preview-err { color:#ff8a93; font-family:var(--mono); font-size:11px; padding:16px; background:rgba(230,57,70,0.08); border-radius:6px; border:1px solid rgba(230,57,70,0.3); margin:16px; white-space:pre-wrap; }
+    .v2-drop { flex:1; min-height:260px; margin:16px; border:2px dashed var(--border); border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; cursor:pointer; transition:all 0.2s; user-select:none; }
+    .v2-drop:hover, .v2-drop.over { border-color:var(--accent); background:rgba(0,180,216,0.05); }
+    .v2-drop.hidden { display:none; }
+    .v2-drop-ico { font-size:44px; opacity:0.25; pointer-events:none; }
+    .v2-drop-h   { font-size:15px; font-weight:600; pointer-events:none; }
+    .v2-drop-s   { font-size:12px; color:var(--text-dim); pointer-events:none; }
+    .v2-dtags { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; pointer-events:none; }
+    .v2-dtag  { font-size:10px; font-weight:700; padding:2px 8px; border-radius:10px; background:var(--surface2); border:1px solid var(--border); color:var(--text-dim); letter-spacing:0.4px; }
+
+    /* ── V2 FILE CHIP (Option A — replaces drop zone after upload) ── */
+    .v2-chip { display:none; flex-direction:column; gap:0; margin:16px; border:1px solid var(--border); border-radius:10px; overflow:hidden; background:var(--surface); }
+    .v2-chip.show { display:flex; }
+    .v2-chip-img { width:100%; max-height:200px; object-fit:contain; background:#080f1a; display:none; }
+    .v2-chip-img.show { display:block; }
+    .v2-chip-row { display:flex; align-items:center; gap:10px; padding:12px 14px; border-top:1px solid var(--border); }
+    .v2-chip-ico  { font-size:24px; flex-shrink:0; }
+    .v2-chip-info { flex:1; min-width:0; }
+    .v2-chip-name { font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text); }
+    .v2-chip-meta { font-size:11px; color:var(--text-dim); margin-top:2px; }
+    .v2-chip-swap { font-size:11px; color:var(--text-dim); text-decoration:underline; cursor:pointer; white-space:nowrap; flex-shrink:0; border:none; background:none; font-family:inherit; padding:0; }
+    .v2-chip-swap:hover { color:var(--accent); }
+    .v2-chip-actions { padding:12px 14px; display:flex; gap:8px; border-top:1px solid var(--border); background:rgba(0,180,216,0.04); }
+    .v2-chip-convert { flex:1; background:var(--accent); color:#fff; border:none; border-radius:6px; padding:10px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:7px; transition:background 0.12s; }
+    .v2-chip-convert:hover { background:#12c8f0; }
+    .v2-chip-convert:disabled { opacity:0.4; cursor:default; }
+    .v2-rc { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+    .v2-empty { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:var(--text-dim); pointer-events:none; }
+    .v2-empty.hide { display:none; }
+    .v2-spin { flex:1; display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; color:var(--text-dim); }
+    .v2-spin.show { display:flex; }
+    .v2-spin-ico { font-size:36px; animation:spin 1s linear infinite; }
+    .v2-out { flex:1; margin:0 16px; background:#080f1a; color:#a8cce4; font-family:var(--mono); font-size:12.5px; line-height:1.65; border:none; outline:none; padding:14px; resize:none; display:none; min-height:0; }
+    .v2-out.show { display:block; }
+    .v2-ract { margin:12px 16px; display:none; gap:8px; flex-shrink:0; }
+    .v2-ract.show { display:flex; }
+
+    /* ── V2 CHAT ── */
+    .v2-chat-pane { flex-shrink:0; border-top:2px solid var(--accent); background:var(--surface); display:flex; flex-direction:column; height:240px; }
+    .v2-chat-label { padding:6px 16px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--accent); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px; flex-shrink:0; }
+    .v2-chat-label-sub { font-size:10px; color:var(--text-dim); font-weight:400; text-transform:none; letter-spacing:0; }
+    .v2-chat-body { flex:1; overflow-y:auto; padding:10px 16px; display:flex; flex-direction:column; gap:8px; }
+    .v2-chat-msg { max-width:80%; padding:8px 12px; border-radius:8px; font-size:12px; line-height:1.5; word-break:break-word; }
+    .v2-chat-msg.user { align-self:flex-end; background:rgba(0,180,216,0.15); border:1px solid rgba(0,180,216,0.3); color:var(--text); border-bottom-right-radius:2px; }
+    .v2-chat-msg.ai   { align-self:flex-start; background:var(--bg); border:1px solid var(--border); color:var(--text); border-bottom-left-radius:2px; }
+    .v2-chat-msg.ai.thinking { color:var(--text-dim); font-style:italic; }
+    .v2-chat-footer { padding:8px 12px; border-top:1px solid var(--border); display:flex; gap:8px; align-items:flex-end; flex-shrink:0; }
+    .v2-chat-input { flex:1; background:var(--bg); border:1px solid var(--border); color:var(--text); padding:8px 12px; border-radius:6px; font-size:12px; font-family:inherit; outline:none; resize:none; line-height:1.4; max-height:80px; min-height:36px; }
+    .v2-chat-input:focus { border-color:var(--accent); }
+    .v2-chat-input::placeholder { color:var(--text-dim); }
+    .v2-chat-send { background:var(--accent); color:#fff; border:none; border-radius:6px; padding:8px 14px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; white-space:nowrap; transition:background 0.12s; flex-shrink:0; }
+    .v2-chat-send:hover { background:#12c8f0; }
+    .v2-chat-send:disabled { opacity:0.4; cursor:default; }
+  </style>
+  <link rel="stylesheet" href="chartis-theme.css">
+</head>
+<body>
+
+<header class="header">
+  <a href="index.html" class="back-link">← Portal</a>
+  <a href="index.html" class="logo">Chartis</a>
+  <span class="logo-pipe">|</span>
+  <span class="logo-sub">Diagram Studio</span>
+  <div class="tab-switcher">
+    <button class="tab-btn active" id="tab-v1" onclick="switchTab('v1')">Studio</button>
+    <button class="tab-btn" id="tab-v2" onclick="switchTab('v2')">Studio v2.0 ✦</button>
+  </div>
+  <div class="header-right">
+    <span class="tag">SINGLE-FILE RENDERER</span>
+    <button class="btn btn-secondary" onclick="exportHTML()">⬇ Export HTML</button>
+    <button class="btn btn-secondary" onclick="copySharePoint()">📋 Copy for SharePoint</button>
+  </div>
+</header>
+
+<main class="main" id="v1-pane">
+
+  <!-- EDITOR PANE -->
+  <section class="editor-pane">
+    <div class="pane-label">⬡ Mermaid Source</div>
+    <div class="editor-bar">
+      <button class="btn btn-primary" onclick="renderDiagram()">▶ Render</button>
+      <div class="dropdown">
+        <button class="btn btn-secondary" onclick="toggleDD('sample-dd')">📂 Sample ▾</button>
+        <div class="dropdown-menu" id="sample-dd">
+          <button class="dd-item" onclick="loadSample('p2p')">
+            P2P Billing Cycle
+            <span class="dd-sub">v2 · Approved · Finance Team</span>
+          </button>
+          <button class="dd-item" onclick="loadSample('o2c')">
+            Order-to-Cash Flow
+            <span class="dd-sub">v1 · Draft · Sales Operations</span>
+          </button>
+          <button class="dd-item" onclick="loadSample('arch')">
+            Finance Data Architecture
+            <span class="dd-sub">v1 · Approved · Enterprise Architecture</span>
+          </button>
+          <div class="dd-sep"></div>
+          <button class="dd-item" onclick="loadSample('blank')">
+            Blank Template
+            <span class="dd-sub">Start from scratch</span>
+          </button>
+        </div>
+      </div>
+      <button class="btn btn-secondary" onclick="clearAll()">✕ Clear</button>
+    </div>
+    <textarea class="editor-textarea" id="editor"
+      placeholder="Paste your .mmd Mermaid diagram code here…
+
+%% Chartis Process Diagram
+%% Owner: Your Name
+%% Status: Draft
+
+flowchart LR
+    A[Start] --> B[Step 2]
+    B --> C[End]"></textarea>
+    <div class="changelog" id="changelog">
+      <div class="cl-title">↯ Changelog Header</div>
+      <div id="cl-content" style="color:var(--text-dim);font-size:11px;">
+        No %% headers found. Add <code style="color:var(--accent)">%% Owner:</code>, <code style="color:var(--accent)">%% Status:</code>, etc.
+      </div>
+    </div>
+  </section>
+
+  <!-- RENDERER PANE -->
+  <section class="renderer-pane">
+    <div class="renderer-bar">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" id="search" placeholder="Search nodes…"
+          oninput="searchNodes(this.value)"
+          onkeydown="if(event.key==='Escape'){this.value='';searchNodes('');}">
+      </div>
+      <span class="search-count" id="search-count"></span>
+      <div class="sep"></div>
+      <button class="btn btn-toggle" id="btn-flow" onclick="toggleFlow()">⚡ Flow</button>
+      <button class="btn btn-toggle on" id="btn-tips" onclick="toggleTips()">💬 Tips</button>
+      <button class="btn btn-toggle on" id="btn-trace" onclick="toggleTrace()">🔗 Trace</button>
+      <div class="zoom-row">
+        <button class="btn-icon" onclick="zoomOut()">−</button>
+        <span class="zoom-pct" id="zoom-pct">100%</span>
+        <button class="btn-icon" onclick="zoomIn()">+</button>
+        <button class="btn-icon" onclick="zoomReset()" title="Fit">⊡</button>
+      </div>
+    </div>
+
+    <div class="diagram-area" id="diagram-area">
+      <div class="diagram-canvas" id="diagram-canvas">
+        <div class="diagram-wrapper" id="diagram-wrapper">
+          <div id="diagram-output">
+            <div class="empty-state">
+              <div class="empty-icon">◈</div>
+              <div class="empty-msg">No diagram rendered yet</div>
+              <div class="empty-sub">Load a sample or paste Mermaid code → click Render</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-bar empty" id="info-bar">
+      <span class="info-label">Selected:</span>
+      <span class="info-name" id="info-name">Click any node to trace its path</span>
+      <span class="info-meta" id="info-meta"></span>
+      <button class="btn-clear" id="btn-clear" onclick="clearSel()" style="display:none">Clear ✕</button>
+    </div>
+  </section>
+</main>
+
+<!-- STUDIO v2.0 PANE -->
+<div class="v2-pane" id="v2-pane">
+  <div class="v2-sbar">
+    <button class="btn btn-toggle" id="v2-cfg-btn" onclick="toggleV2Settings()" style="font-size:11px;">⚙ Custom AI ▾</button>
+    <div class="v2-sfields" id="v2-sfields">
+      <button class="btn btn-secondary" onclick="v2PresetGitHub()" style="font-size:11px;padding:4px 10px;white-space:nowrap;">⚡ GitHub Models</button>
+      <div style="width:1px;height:20px;background:var(--border);flex-shrink:0;"></div>
+      <span class="v2-si-lbl">Endpoint</span>
+      <input class="v2-si ep" id="v2-endpoint" type="text" placeholder="https://models.inference.ai.azure.com/chat/completions" />
+      <span class="v2-si-lbl">Model</span>
+      <input class="v2-si" id="v2-model" type="text" placeholder="gpt-4o" style="width:130px;" />
+      <span class="v2-si-lbl">GitHub PAT / API Key</span>
+      <input class="v2-si key" id="v2-apikey" type="password" placeholder="ghp_… or sk-…" />
+      <button class="btn btn-primary" style="font-size:11px;padding:4px 12px;" onclick="saveV2Settings()">Save</button>
+      <span id="v2-saved" style="font-size:11px;color:var(--success);display:none;">✓ Saved</span>
+    </div>
+  </div>
+  <div class="v2-body">
+    <div class="v2-left">
+      <div class="pane-label">⬡ Source File</div>
+      <div class="v2-drop" id="v2-drop"
+        onclick="document.getElementById('v2-file-input').click()"
+        ondragover="v2DragOver(event)" ondragleave="v2DragLeave()" ondrop="v2Drop(event)">
+        <div class="v2-drop-ico">⬡</div>
+        <div class="v2-drop-h">Drop your file here</div>
+        <div class="v2-drop-s">or click to browse</div>
+        <div class="v2-dtags">
+          <span class="v2-dtag">PNG / JPG</span>
+          <span class="v2-dtag">PPTX</span>
+          <span class="v2-dtag">DOCX</span>
+          <span class="v2-dtag">VSDX</span>
+        </div>
+      </div>
+      <input type="file" id="v2-file-input" style="display:none;"
+        accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.pptx,.docx,.vsdx,.vsd"
+        onchange="v2FileSelected(this.files[0])" />
+
+      <!-- FILE CHIP: shown after upload, replaces drop zone -->
+      <div class="v2-chip" id="v2-chip">
+        <img class="v2-chip-img" id="v2-chip-img" />
+        <div class="v2-chip-row">
+          <span class="v2-chip-ico" id="v2-chip-ico">📄</span>
+          <div class="v2-chip-info">
+            <div class="v2-chip-name" id="v2-chip-name"></div>
+            <div class="v2-chip-meta" id="v2-chip-meta"></div>
+          </div>
+          <button class="v2-chip-swap" onclick="v2SwapFile()">↺ swap</button>
+        </div>
+        <div class="v2-chip-actions">
+          <button class="v2-chip-convert" id="v2-chip-convert" onclick="v2Convert()">✦ Convert to Mermaid</button>
+        </div>
+      </div>
+    </div>
+    <div class="v2-right">
+      <div class="v2-code-pane">
+        <div class="pane-label">⬡ Generated Mermaid Code</div>
+        <div class="v2-rc">
+          <div class="v2-empty" id="v2-empty">
+            <div style="font-size:40px;opacity:0.15;">◈</div>
+            <div style="font-size:13px;opacity:0.5;">Drop a file and click Convert to generate Mermaid</div>
+          </div>
+          <div class="v2-spin" id="v2-spin">
+            <div class="v2-spin-ico">◌</div>
+            <div style="font-size:13px;">Analyzing with AI…</div>
+          </div>
+          <textarea class="v2-out" id="v2-out" oninput="v2RenderPreview()"></textarea>
+        </div>
+        <div class="v2-ract" id="v2-ract">
+          <button class="btn btn-primary" onclick="v2SendToStudio()">▶ Open in Studio</button>
+          <button class="btn btn-secondary" onclick="v2CopyCode()">📋 Copy</button>
+          <button class="btn btn-secondary" onclick="v2ClearResult()">✕ Clear</button>
+        </div>
+      </div>
+      <div class="v2-preview-pane">
+        <div class="pane-label" style="justify-content:space-between;">
+          <span>◈ Live Preview</span>
+        </div>
+        <div class="v2-preview-bar">
+          <button class="btn-icon" onclick="v2ZoomOut()">−</button>
+          <span class="v2-zoom-pct" id="v2-zoom-pct">100%</span>
+          <button class="btn-icon" onclick="v2ZoomIn()">+</button>
+          <button class="btn-icon" onclick="v2ZoomReset()" title="Fit">⊟</button>
+          <div style="width:1px;height:18px;background:var(--border);margin-left:4px;"></div>
+          <button class="btn-icon" onclick="v2FitToPane()" title="Fit to pane" style="font-size:14px;">⛶</button>
+        </div>
+        <div class="v2-preview-body" id="v2-preview-body">
+          <div class="v2-preview-empty" id="v2-preview-empty">
+            <div style="font-size:36px;opacity:0.15;">◈</div>
+            <div style="font-size:12px;opacity:0.4;">Preview will appear here</div>
+          </div>
+          <div id="v2-preview-svg" style="transform-origin:top left;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V2 CHAT PANE -->
+<div class="v2-chat-pane" id="v2-chat-pane" style="display:none;">
+  <div class="v2-chat-label">
+    💬 AI Diagram Assistant
+    <span class="v2-chat-label-sub">— describe changes in plain English and AI will update the diagram</span>
+    <button class="btn-icon" style="margin-left:auto;font-size:11px;" onclick="v2ClearChat()" title="Clear chat">✕</button>
+  </div>
+  <div class="v2-chat-body" id="v2-chat-body"></div>
+  <div class="v2-chat-footer">
+    <textarea class="v2-chat-input" id="v2-chat-input" rows="1"
+      placeholder="e.g. &quot;Add an approval step between IV and AP&quot; or &quot;Change the layout to top-down&quot;"
+      onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();v2ChatSend();}"
+      oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,80)+'px'"></textarea>
+    <button class="v2-chat-send" id="v2-chat-send" onclick="v2ChatSend()">Send ⏎</button>
+  </div>
+</div>
+
+
+<div class="tooltip" id="tooltip">
+  <div class="tt-title" id="tt-title"></div>
+  <div id="tt-body"></div>
+  <div class="tt-hint">Click to trace path · Search to highlight</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="mermaid.min.js"></script>
+<script src="chartis-theme.js"></script>
+<script>
+// ── STATE ──
+let graphNodes = {}, adj = {}, radj = {}, selectedNode = null;
+let scale = 1, tx = 0, ty = 0, dragging = false, ds = { x: 0, y: 0 };
+let flowOn = false, tipsOn = true, traceOn = true;
+
+// ── MERMAID ──
+mermaid.initialize(ChartisTheme.mermaidConfig);
+
+// ── PARSE GRAPH ──
+function parseGraph(src) {
+  graphNodes = {}; adj = {}; radj = {};
+  const lines = src.split('\n');
+  const code = lines.filter(l => !l.trim().startsWith('%%')).join('\n');
+
+  // Parse nodes
+  const pats = [
+    /\b([A-Za-z_]\w*)\["([^"]+)"\]/g, /\b([A-Za-z_]\w*)\[([^\]]+)\]/g,
+    /\b([A-Za-z_]\w*)\("([^"]+)"\)/g, /\b([A-Za-z_]\w*)\(([^)]+)\)/g,
+    /\b([A-Za-z_]\w*)\{"([^"]+)"\}/g, /\b([A-Za-z_]\w*)\{([^}]+)\}/g,
+    /\b([A-Za-z_]\w*)\(\("([^"]+)"\)\)/g,
+  ];
+  const skip = new Set(['flowchart','graph','subgraph','classDef','class','end','LR','RL','TD','BT','TB']);
+  pats.forEach(p => {
+    let m; p.lastIndex = 0;
+    while ((m = p.exec(code)) !== null) {
+      if (!skip.has(m[1])) {
+        graphNodes[m[1]] = { label: m[2].replace(/\\n/g, ' ').trim() };
+        if (!adj[m[1]]) adj[m[1]] = [];
+        if (!radj[m[1]]) radj[m[1]] = [];
+      }
+    }
+  });
+
+  // Parse edges
+  const ep = new RegExp('\\b([A-Za-z_]\\w*)\\s*(?:-->|--[^-\\r\\n>]*-->|-\\.->|==+>|---?)\\s*(?:\\|[^|]*\\|\\s*)?([A-Za-z_]\\w*)', 'g');
+  let em; ep.lastIndex = 0;
+  while ((em = ep.exec(code)) !== null) {
+    const [, f, t] = em;
+    if (!adj[f]) { adj[f] = []; graphNodes[f] = graphNodes[f] || { label: f }; radj[f] = radj[f] || []; }
+    if (!radj[t]) { radj[t] = []; graphNodes[t] = graphNodes[t] || { label: t }; adj[t] = adj[t] || []; }
+    if (!adj[f].includes(t)) adj[f].push(t);
+    if (!radj[t].includes(f)) radj[t].push(f);
+  }
+
+  // %% meta: NodeID key="value"
+  lines.forEach(l => {
+    const m = l.match(/^%%\s*meta:(\w+)\s+(.+)$/);
+    if (m) {
+      if (!graphNodes[m[1]]) graphNodes[m[1]] = { label: m[1] };
+      for (const kv of m[2].matchAll(/(\w+)="([^"]+)"/g))
+        graphNodes[m[1]][kv[1]] = kv[2];
+    }
+  });
+}
+
+// ── CHANGELOG ──
+function parseChangelog(src) {
+  const r = {};
+  src.split('\n').forEach(l => {
+    const m = l.match(/^%%\s+([\w\s]+?):\s*(.+)$/);
+    if (m) r[m[1].trim()] = m[2].trim();
+  });
+  return r;
+}
+function renderChangelog(data) {
+  const el = document.getElementById('cl-content');
+  if (!Object.keys(data).length) {
+    el.innerHTML = '<span style="color:var(--text-dim)">No %% changelog headers found.</span>'; return;
+  }
+  const order = ['Owner','Effective Date','Version','Status','Change Summary'];
+  let html = '';
+  [...order, ...Object.keys(data).filter(k => !order.includes(k))].forEach(k => {
+    if (!data[k]) return;
+    let v = data[k];
+    if (k === 'Status') {
+      const sLow = v.toLowerCase();
+      const cls = sLow === 'approved' ? 'b-approved' : sLow === 'draft' ? 'b-draft' : sLow === 'ingested' ? 'b-ingested' : 'b-archived';
+      v = `<span class="badge ${cls}">${v}</span>`;
+    }
+    html += `<div class="cl-row"><span class="cl-key">${k}</span><span class="cl-val">${v}</span></div>`;
+  });
+  el.innerHTML = html;
+}
+
+// ── RENDER ──
+async function renderDiagram() {
+  const src = document.getElementById('editor').value.trim();
+  if (!src) { toast('Paste some Mermaid code first', 'warn'); return; }
+  parseGraph(src);
+  renderChangelog(parseChangelog(src));
+  const out = document.getElementById('diagram-output');
+  out.innerHTML = '<div class="empty-state"><div class="empty-icon" style="animation:spin 1s linear infinite">◌</div><div class="empty-msg">Rendering…</div></div>';
+  try {
+    const themedSrc = ChartisTheme.injectTheme(src);
+    const { svg } = await mermaid.render('chartis-' + Date.now(), themedSrc);
+    out.innerHTML = svg;
+    postProcess();
+    ChartisTheme.applyPostRender(out.querySelector('svg'), parseChangelog(src), src);
+    zoomReset();
+    clearSel();
+    if (flowOn) out.querySelector('svg')?.classList.add('flow-on');
+    toast('Rendered ✓');
+  } catch (e) {
+    out.innerHTML = `<div class="err-box">⚠ Parse error:\n\n${e.message || e}</div>`;
+  }
+}
+
+// ── POST-PROCESS ──
+function postProcess() {
+  const svg = document.querySelector('#diagram-output svg');
+  if (!svg) return;
+  svg.style.background = 'transparent';
+  svg.querySelectorAll('.node').forEach(el => {
+    const rawId = el.id || '';
+    const nodeId = rawId.replace(/^flowchart-/, '').replace(/-\d+$/, '') || rawId;
+    el.dataset.nid = nodeId;
+    el.style.cursor = 'pointer';
+    el.addEventListener('mouseenter', e => tipsOn && showTip(e, nodeId));
+    el.addEventListener('mousemove', moveTip);
+    el.addEventListener('mouseleave', hideTip);
+    el.addEventListener('click', e => { e.stopPropagation(); traceOn && (selectedNode === nodeId ? clearSel() : selectNode(nodeId)); });
+  });
+  svg.addEventListener('click', clearSel);
+}
+
+// ── PATH TRACE ──
+function connected(id) {
+  const vis = new Set([id]);
+  const bfs = (start, map) => { const q = [start]; while (q.length) { const c = q.shift(); (map[c]||[]).forEach(n => { if (!vis.has(n)) { vis.add(n); q.push(n); } }); } };
+  bfs(id, adj); bfs(id, radj);
+  return vis;
+}
+function selectNode(id) {
+  selectedNode = id;
+  const conn = connected(id);
+  const svg = document.querySelector('#diagram-output svg');
+  if (!svg) return;
+  svg.querySelectorAll('.node').forEach(el => {
+    el.classList.remove('highlighted','dimmed');
+    el.classList.add(conn.has(el.dataset.nid) ? 'highlighted' : 'dimmed');
+  });
+  svg.querySelectorAll('.edgePath').forEach(el => {
+    el.classList.remove('highlighted','dimmed');
+    const parts = (el.id || '').replace(/^L-/,'').split('-');
+    let ok = false;
+    for (let i = 0; i < parts.length - 1; i++) {
+      const f = parts.slice(0,i+1).join('-'), t = parts.slice(i+1).join('-').replace(/-\d+$/,'');
+      if (conn.has(f) && conn.has(t)) { ok = true; break; }
+    }
+    el.classList.add(ok ? 'highlighted' : 'dimmed');
+  });
+  const node = graphNodes[id] || {};
+  document.getElementById('info-bar').classList.remove('empty');
+  document.getElementById('info-name').textContent = node.label || id;
+  document.getElementById('info-meta').textContent = `${conn.size - 1} connected node${conn.size !== 2 ? 's' : ''} in path`;
+  document.getElementById('btn-clear').style.display = 'inline';
+}
+function clearSel() {
+  selectedNode = null;
+  document.querySelector('#diagram-output svg')?.querySelectorAll('.node,.edgePath').forEach(el => el.classList.remove('highlighted','dimmed'));
+  document.getElementById('info-bar').classList.add('empty');
+  document.getElementById('info-name').textContent = 'Click any node to trace its path';
+  document.getElementById('info-meta').textContent = '';
+  document.getElementById('btn-clear').style.display = 'none';
+}
+
+// ── TOOLTIPS ──
+function showTip(e, id) {
+  const tt = document.getElementById('tooltip'), node = graphNodes[id] || {};
+  document.getElementById('tt-title').textContent = node.label || id;
+  let body = ['system','owner','type','desc','description'].filter(k => node[k])
+    .map(k => `<div class="tt-row"><b>${k[0].toUpperCase()+k.slice(1)}:</b> ${node[k]}</div>`).join('');
+  if (!body) body = `<div class="tt-row">ID: <b>${id}</b></div>`;
+  document.getElementById('tt-body').innerHTML = body;
+  tt.style.display = 'block';
+  moveTip(e);
+}
+function moveTip(e) {
+  const tt = document.getElementById('tooltip');
+  const x = e.clientX + 14, y = e.clientY - 10, r = tt.getBoundingClientRect();
+  tt.style.left = (x + r.width > window.innerWidth ? x - r.width - 22 : x) + 'px';
+  tt.style.top = (y + r.height > window.innerHeight ? y - r.height : y) + 'px';
+}
+function hideTip() { document.getElementById('tooltip').style.display = 'none'; }
+
+// ── SEARCH ──
+function searchNodes(q) {
+  const svg = document.querySelector('#diagram-output svg');
+  if (!svg) return;
+  const qLow = q.toLowerCase().trim();
+  let count = 0;
+  svg.querySelectorAll('.node').forEach(el => {
+    el.classList.remove('search-match');
+    if (!qLow) return;
+    const label = (graphNodes[el.dataset.nid]?.label || el.dataset.nid || '').toLowerCase();
+    if (label.includes(qLow)) { el.classList.add('search-match'); count++; }
+  });
+  document.getElementById('search-count').textContent = qLow ? (count ? `${count} match${count!==1?'es':''}` : 'No matches') : '';
+}
+
+// ── TOGGLES ──
+function toggleFlow() { flowOn=!flowOn; document.getElementById('btn-flow').classList.toggle('on',flowOn); document.querySelector('#diagram-output svg')?.classList.toggle('flow-on',flowOn); }
+function toggleTips() { tipsOn=!tipsOn; document.getElementById('btn-tips').classList.toggle('on',tipsOn); }
+function toggleTrace() { traceOn=!traceOn; document.getElementById('btn-trace').classList.toggle('on',traceOn); if(!traceOn) clearSel(); }
+
+// ── ZOOM / PAN ──
+function applyTransform() {
+  document.getElementById('diagram-wrapper').style.transform = `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(${scale})`;
+  document.getElementById('zoom-pct').textContent = Math.round(scale*100) + '%';
+}
+function zoomIn() { scale = Math.min(scale*1.2, 4); applyTransform(); }
+function zoomOut() { scale = Math.max(scale/1.2, 0.2); applyTransform(); }
+function zoomReset() { scale=1; tx=0; ty=0; applyTransform(); }
+
+document.getElementById('diagram-area').addEventListener('wheel', e => {
+  e.preventDefault();
+  scale = Math.min(Math.max(scale * (e.deltaY < 0 ? 1.1 : 0.9), 0.2), 4);
+  applyTransform();
+}, { passive: false });
+
+document.getElementById('diagram-area').addEventListener('mousedown', e => {
+  if (e.target.closest('.node')) return;
+  dragging = true; ds = { x: e.clientX - tx, y: e.clientY - ty };
+  document.getElementById('diagram-area').style.cursor = 'grabbing';
+});
+document.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  tx = e.clientX - ds.x; ty = e.clientY - ds.y; applyTransform();
+});
+document.addEventListener('mouseup', () => { dragging = false; document.getElementById('diagram-area').style.cursor = 'default'; });
+
+// ── EXPORT ──
+function exportHTML() {
+  const svg = document.querySelector('#diagram-output svg');
+  if (!svg) { toast('Render a diagram first', 'warn'); return; }
+  const clone = svg.cloneNode(true);
+  clone.querySelectorAll('.highlighted,.dimmed,.search-match').forEach(el => el.classList.remove('highlighted','dimmed','search-match'));
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Chartis Diagram</title>
+<style>body{margin:0;background:#0d1b2a;display:flex;align-items:center;justify-content:center;min-height:100vh;}
+svg{border-radius:8px;display:block;}<\/style><\/head>
+<body>${clone.outerHTML}<\/body><\/html>`;
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([html],{type:'text/html'})), download: 'chartis-diagram.html' });
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('HTML exported ✓');
+}
+function copySharePoint() {
+  const svg = document.querySelector('#diagram-output svg');
+  if (!svg) { toast('Render a diagram first', 'warn'); return; }
+  const clone = svg.cloneNode(true);
+  clone.querySelectorAll('.highlighted,.dimmed,.search-match').forEach(el => el.classList.remove('highlighted','dimmed','search-match'));
+  navigator.clipboard.writeText(`<div style="padding:16px;background:#1a2d42;border-radius:8px;">${clone.outerHTML}</div>`)
+    .then(() => toast('Copied for SharePoint embed ✓'))
+    .catch(() => toast('Use Export HTML instead', 'warn'));
+}
+
+// ── SAMPLES ──
+const SAMPLES = {
+p2p:`%% Chartis Process Diagram
+%% Owner: Finance Team
+%% Effective Date: 2026-02-01
+%% Change Summary: Added 3-way match validation step and exception handling path
+%% Status: Approved
+%% Version: 2
+%% Process Area: Finance
+
+flowchart LR
+    PR["Purchase Requisition\\n(Requestor)"]:::sap --> |"PO auto-generated"| PO
+    PO["Purchase Order\\n(SAP MM)"]:::sap --> |"sent to vendor"| GR
+    GR["Goods Receipt\\n(Warehouse)"]:::sap --> |"3-way match"| IV
+    IV{"Invoice\\nVerification\\n(SAP FI)"}:::decision --> |"matched ✓"| AP
+    IV --> |"mismatch ✗"| EX
+    EX["Exception Handling\\n(AP Team)"]:::warning --> |"resolved"| AP
+    AP["Accounts Payable\\n(SAP FI)"]:::sap --> |"F110 Payment Run"| PMT
+    PMT["Payment Complete\\n(Bank Transfer)"]:::success
+
+    classDef sap fill:#1e3a5f,stroke:#00b4d8,color:#e8f4f8
+    classDef decision fill:#2a4a6b,stroke:#f4a261,color:#e8f4f8
+    classDef warning fill:#3a2a1e,stroke:#f4a261,color:#f4a261
+    classDef success fill:#1e3a2a,stroke:#00c896,color:#00c896`,
+
+o2c:`%% Chartis Process Diagram
+%% Owner: Sales Operations
+%% Effective Date: 2026-03-01
+%% Change Summary: Added credit check gate and dunning process
+%% Status: Draft
+%% Version: 1
+%% Process Area: SAP
+
+flowchart LR
+    SO["Sales Order\\n(SD Module)"]:::sap --> CC
+    CC{"Credit Check\\n(FI-AR)"}:::decision --> |"approved"| DEL
+    CC --> |"blocked"| CR["Credit Review\\n(Finance)"]:::warning
+    CR --> |"override"| DEL
+    CR --> |"rejected"| REJ["Order Rejected"]:::error
+    DEL["Delivery\\n(WM Module)"]:::sap --> PGI
+    PGI["Post Goods Issue\\n(MM-IM)"]:::sap --> INV
+    INV["Customer Invoice\\n(FI-AR)"]:::sap --> PMT
+    PMT{"Payment\\nReceived?"}:::decision --> |"yes"| CLR
+    PMT --> |"dunning"| DUN["Dunning Process\\n(AR Aging)"]:::warning
+    CLR["Account Cleared"]:::success
+    DUN --> PMT
+
+    classDef sap fill:#1e3a5f,stroke:#00b4d8,color:#e8f4f8
+    classDef decision fill:#2a4a6b,stroke:#f4a261,color:#e8f4f8
+    classDef warning fill:#3a2a1e,stroke:#f4a261,color:#f4a261
+    classDef error fill:#3a1e1e,stroke:#e63946,color:#e63946
+    classDef success fill:#1e3a2a,stroke:#00c896,color:#00c896`,
+
+arch:`%% Chartis Process Diagram
+%% Owner: Enterprise Architecture Team
+%% Effective Date: 2026-01-15
+%% Change Summary: Initial architecture documentation — all data sources mapped
+%% Status: Approved
+%% Version: 1
+%% Process Area: Engineering
+
+flowchart TD
+    SAP["SAP ERP\\n(Source of Truth)"]:::source --> ETL
+    SFD["Salesforce\\n(CRM)"]:::source --> ETL
+    LEG["Legacy Systems\\n(Oracle, JDE)"]:::source --> ETL
+    ETL["ETL Pipeline\\n(Azure Data Factory)"]:::azure --> DW
+    DW["Finance Data Warehouse\\n(Azure Synapse)"]:::azure --> RPT
+    DW --> MDL
+    MDL["Financial Models\\n(Power BI Premium)"]:::pbi --> DASH
+    RPT["Regulatory Reports\\n(Automated)"]:::output
+    DASH["Executive Dashboard\\n(Power BI)"]:::pbi --> EXEC
+    EXEC["Finance Leadership"]:::consumer
+    RPT --> AUDIT["Audit Trail\\n(Immutable Log)"]:::audit
+
+    classDef source fill:#1a2d42,stroke:#0077b6,color:#e8f4f8
+    classDef azure fill:#1e3a5f,stroke:#00b4d8,color:#e8f4f8
+    classDef pbi fill:#2a3a1e,stroke:#00c896,color:#e8f4f8
+    classDef output fill:#2a4a6b,stroke:#00b4d8,color:#e8f4f8
+    classDef consumer fill:#1e3a5f,stroke:#f4a261,color:#f4a261
+    classDef audit fill:#3a2a1e,stroke:#f4a261,color:#e8f4f8`,
+
+blank:`%% Chartis Process Diagram
+%% Owner: Your Name
+%% Effective Date: 2026-03-20
+%% Change Summary: Initial draft
+%% Status: Draft
+%% Version: 1
+%% Process Area: Finance
+
+flowchart LR
+    A["Step 1"]:::default --> B["Step 2"]:::default
+    B --> C{"Decision?"}:::decision
+    C --> |"yes"| D["Outcome A"]:::success
+    C --> |"no"| E["Outcome B"]:::warning
+
+    classDef default fill:#1e3a5f,stroke:#00b4d8,color:#e8f4f8
+    classDef decision fill:#2a4a6b,stroke:#f4a261,color:#e8f4f8
+    classDef success fill:#1e3a2a,stroke:#00c896,color:#00c896
+    classDef warning fill:#3a2a1e,stroke:#f4a261,color:#f4a261`
+};
+
+function loadSample(k) { document.getElementById('editor').value = SAMPLES[k]||''; closeDD(); renderDiagram(); }
+function clearAll() {
+  document.getElementById('editor').value = '';
+  document.getElementById('diagram-output').innerHTML = '<div class="empty-state"><div class="empty-icon">◈</div><div class="empty-msg">No diagram rendered yet</div><div class="empty-sub">Load a sample or paste Mermaid code → click Render</div></div>';
+  renderChangelog({}); clearSel();
+}
+
+// ── DROPDOWN ──
+function toggleDD(id) { document.getElementById(id).classList.toggle('open'); }
+function closeDD() { document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('open')); }
+document.addEventListener('click', e => { if (!e.target.closest('.dropdown')) closeDD(); });
+
+// ── TOAST ──
+function toast(msg, type = 'ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderLeftColor = type === 'warn' ? 'var(--warning)' : 'var(--success)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── KEYBOARD ──
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey||e.metaKey) && e.key==='Enter') { e.preventDefault(); renderDiagram(); }
+  if (e.key==='Escape') { clearSel(); document.getElementById('search').value=''; searchNodes(''); }
+});
+
+// ── STUDIO v2 ──
+let v2File = null;
+
+function switchTab(tab) {
+  const v1 = document.getElementById('v1-pane');
+  const v2 = document.getElementById('v2-pane');
+  const chat = document.getElementById('v2-chat-pane');
+  if (tab === 'v1') {
+    v1.style.display = '';
+    v2.classList.remove('active');
+    chat.style.display = 'none';
+    document.getElementById('tab-v1').classList.add('active');
+    document.getElementById('tab-v2').classList.remove('active');
+  } else {
+    v1.style.display = 'none';
+    v2.classList.add('active');
+    chat.style.display = 'flex';
+    document.getElementById('tab-v1').classList.remove('active');
+    document.getElementById('tab-v2').classList.add('active');
+    loadV2Settings();
+  }
+}
+
+function toggleV2Settings() {
+  const f = document.getElementById('v2-sfields');
+  f.classList.toggle('open');
+  document.getElementById('v2-cfg-btn').textContent = f.classList.contains('open') ? '⚙ Custom AI ▴' : '⚙ Custom AI ▾';
+}
+function v2PresetGitHub() {
+  document.getElementById('v2-endpoint').value = 'https://models.inference.ai.azure.com/chat/completions';
+  document.getElementById('v2-model').value    = 'gpt-4o';
+  document.getElementById('v2-apikey').focus();
+  document.getElementById('v2-apikey').placeholder = 'Paste your GitHub PAT (ghp_…) to override the default';
+}
+
+function saveV2Settings() {
+  localStorage.setItem('chartis_v2_ep',  document.getElementById('v2-endpoint').value.trim());
+  localStorage.setItem('chartis_v2_key',   document.getElementById('v2-apikey').value.trim());
+  localStorage.setItem('chartis_v2_model', document.getElementById('v2-model').value.trim() || 'gpt-4o');
+  const s = document.getElementById('v2-saved');
+  s.style.display = 'inline'; setTimeout(() => s.style.display = 'none', 2000);
+}
+function loadV2Settings() {
+  document.getElementById('v2-endpoint').value = localStorage.getItem('chartis_v2_ep')  || '';
+  document.getElementById('v2-apikey').value = localStorage.getItem('chartis_v2_key')   || '';
+  document.getElementById('v2-model').value  = localStorage.getItem('chartis_v2_model') || 'gpt-4o';
+}
+
+function v2DragOver(e) { e.preventDefault(); document.getElementById('v2-drop').classList.add('over'); }
+function v2DragLeave()  { document.getElementById('v2-drop').classList.remove('over'); }
+function v2Drop(e) {
+  e.preventDefault();
+  document.getElementById('v2-drop').classList.remove('over');
+  const f = e.dataTransfer.files[0]; if (f) v2FileSelected(f);
+}
+
+function v2FileSelected(file) {
+  if (!file) return;
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (ext === 'vsd') { toast('.vsd is not supported — save as .vsdx or export as an image', 'warn'); return; }
+  v2File = file;
+  const size = file.size < 1048576 ? (file.size/1024).toFixed(1)+' KB' : (file.size/1048576).toFixed(1)+' MB';
+  const icons = { png:'🖼',jpg:'🖼',jpeg:'🖼',gif:'🖼',webp:'🖼',bmp:'🖼',pptx:'📊',docx:'📝',vsdx:'⬡' };
+
+  // Populate chip
+  document.getElementById('v2-chip-ico').textContent  = icons[ext] || '📄';
+  document.getElementById('v2-chip-name').textContent = file.name;
+  document.getElementById('v2-chip-meta').textContent = ext.toUpperCase() + ' · ' + size;
+
+  const chipImg = document.getElementById('v2-chip-img');
+  if (['png','jpg','jpeg','gif','webp','bmp'].includes(ext)) {
+    const r = new FileReader();
+    r.onload = e => { chipImg.src = e.target.result; chipImg.classList.add('show'); };
+    r.readAsDataURL(file);
+  } else {
+    chipImg.classList.remove('show');
+    chipImg.src = '';
+  }
+
+  // Collapse drop zone, show chip
+  document.getElementById('v2-drop').classList.add('hidden');
+  document.getElementById('v2-chip').classList.add('show');
+  document.getElementById('v2-chip-convert').disabled = false;
+}
+
+function v2SwapFile() {
+  // Show drop zone again, hide chip, clear state
+  v2File = null;
+  document.getElementById('v2-drop').classList.remove('hidden');
+  document.getElementById('v2-chip').classList.remove('show');
+  const chipImg = document.getElementById('v2-chip-img');
+  chipImg.classList.remove('show'); chipImg.src = '';
+  document.getElementById('v2-file-input').value = '';
+}
+
+function v2ClearFile() {
+  v2SwapFile();
+}
+
+async function v2Convert() {
+  if (!v2File) { toast('Drop a file first', 'warn'); return; }
+  const ep  = localStorage.getItem('chartis_v2_ep')  || '';
+  const key = localStorage.getItem('chartis_v2_key') || '';
+  const convertBtn = document.getElementById('v2-chip-convert');
+  if (convertBtn) { convertBtn.disabled = true; convertBtn.textContent = '◌ Converting…'; }
+  document.getElementById('v2-empty').classList.add('hide');
+  document.getElementById('v2-spin').classList.add('show');
+  document.getElementById('v2-out').classList.remove('show');
+  document.getElementById('v2-ract').classList.remove('show');
+  try {
+    const ext = v2File.name.split('.').pop().toLowerCase();
+    let code;
+    if (['png','jpg','jpeg','gif','webp','bmp'].includes(ext)) code = await v2ConvertImage(v2File, ep, key);
+    else if (ext === 'pptx') code = await v2ConvertPPTX(v2File, ep, key);
+    else if (ext === 'docx') code = await v2ConvertDOCX(v2File, ep, key);
+    else if (ext === 'vsdx') code = await v2ConvertVSDX(v2File, ep, key);
+    else throw new Error('Unsupported file type: .' + ext);
+    document.getElementById('v2-spin').classList.remove('show');
+    document.getElementById('v2-out').value = code;
+    document.getElementById('v2-out').classList.add('show');
+    document.getElementById('v2-ract').classList.add('show');
+    if (convertBtn) { convertBtn.disabled = false; convertBtn.textContent = '↺ Re-convert'; }
+    v2RenderPreview();
+    toast('Converted ✓');
+  } catch(err) {
+    document.getElementById('v2-spin').classList.remove('show');
+    document.getElementById('v2-empty').classList.remove('hide');
+    if (convertBtn) { convertBtn.disabled = false; convertBtn.textContent = '✦ Convert to Mermaid'; }
+    toast('Conversion failed: ' + (err.message || err), 'warn');
+  }
+}
+
+async function v2LLM(ep, key, messages) {
+  const model = localStorage.getItem('chartis_v2_model') || 'gpt-4o';
+  const headers = { 'Content-Type': 'application/json' };
+  let url;
+  if (ep && key) {
+    // User-supplied custom endpoint + key
+    if (ep.includes('.azure.com')) headers['api-key'] = key;
+    else headers['Authorization'] = 'Bearer ' + key;
+    url = ep;
+  } else {
+    // Use server-side proxy — PAT stored securely in Azure app settings
+    url = '/api/chat';
+  }
+  const res = await fetch(url, { method:'POST', headers, body: JSON.stringify({ model, messages, max_tokens:4096, temperature:0.1 }) });
+  if (!res.ok) { const t = await res.text(); throw new Error('API ' + res.status + ': ' + t.substring(0,200)); }
+  const d = await res.json();
+  return (d.choices?.[0]?.message?.content || '').replace(/^```(?:mermaid)?\s*/i,'').replace(/\s*```$/i,'').trim();
+}
+
+const V2_SYS = `You are an expert at converting diagrams and content into valid Mermaid flowchart code.
+Output ONLY the Mermaid code — no markdown fences, no explanation. Begin directly with the diagram type keyword (e.g. flowchart LR).
+
+STRICT MERMAID SYNTAX RULES — you must follow all of these:
+1. Always wrap node labels in double quotes: A["My Label"] not A[My Label]
+2. Never use <br> or <br/> inside labels — use a space or split into separate nodes instead
+3. Never use parentheses () inside node labels — rephrase to avoid them
+4. Node IDs must be alphanumeric only, no spaces or special chars: use SAPFiori not SAP-Fiori
+5. classDef syntax: classDef name fill:#hex,stroke:#hex,color:#hex — no spaces around colons
+6. Apply classes with triple-colon NO space: A["Label"]:::className not A["Label"] ::: className
+7. subgraph IDs must be alphanumeric: subgraph HotPath["Hot-Path Reporting"] is valid
+8. Edge labels must be in pipes: A -->|"label text"| B
+9. Do not use HTML tags anywhere in the diagram
+10. Keep node labels concise — one short phrase per node, no multi-line text`;
+
+async function v2ConvertImage(file, ep, key) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onerror = reject;
+    r.onload = async e => {
+      try {
+        resolve(await v2LLM(ep, key, [
+          { role:'system', content: V2_SYS },
+          { role:'user', content: [
+            { type:'text', text:'Convert this diagram image to Mermaid code. Preserve all nodes, edges, labels and decision points. Use classDefs for node types (process, decision, success, warning, error).' },
+            { type:'image_url', image_url:{ url: e.target.result, detail:'high' } }
+          ]}
+        ]));
+      } catch(err) { reject(err); }
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+async function v2ConvertPPTX(file, ep, key) {
+  if (!window.JSZip) throw new Error('JSZip library not loaded');
+  const zip = await JSZip.loadAsync(file);
+  const slideFiles = Object.keys(zip.files).filter(n => /ppt\/slides\/slide\d+\.xml$/.test(n)).sort();
+  const slides = [];
+  for (const sf of slideFiles) {
+    const xml = await zip.files[sf].async('text');
+    const doc = new DOMParser().parseFromString(xml, 'text/xml');
+    const texts = Array.from(doc.querySelectorAll('t')).map(el => el.textContent.trim()).filter(Boolean);
+    if (texts.length) slides.push('[Slide '+(slideFiles.indexOf(sf)+1)+']: '+texts.join(' | '));
+  }
+  if (!slides.length) throw new Error('No text content found in PPTX');
+  return v2TextToMermaid(slides.join('\n'), 'PowerPoint presentation', ep, key);
+}
+
+async function v2ConvertDOCX(file, ep, key) {
+  if (!window.JSZip) throw new Error('JSZip library not loaded');
+  const zip = await JSZip.loadAsync(file);
+  const docXml = await zip.files['word/document.xml']?.async('text');
+  if (!docXml) throw new Error('Invalid DOCX file');
+  const doc = new DOMParser().parseFromString(docXml, 'text/xml');
+  const texts = Array.from(doc.querySelectorAll('t')).map(el => el.textContent.trim()).filter(Boolean);
+  if (!texts.length) throw new Error('No text content found in DOCX');
+  return v2TextToMermaid(texts.join(' '), 'Word document', ep, key);
+}
+
+async function v2ConvertVSDX(file, ep, key) {
+  if (!window.JSZip) throw new Error('JSZip library not loaded');
+  const zip = await JSZip.loadAsync(file);
+  const pageFiles = Object.keys(zip.files).filter(n => /visio\/pages\/page\d+\.xml$/.test(n)).sort();
+  if (!pageFiles.length) throw new Error('No pages found in VSDX');
+  const shapes = [], conns = [];
+  for (const pf of pageFiles) {
+    const xml = await zip.files[pf].async('text');
+    const doc = new DOMParser().parseFromString(xml, 'text/xml');
+    doc.querySelectorAll('Shape').forEach(s => {
+      const id = s.getAttribute('ID'), text = s.querySelector('Text')?.textContent?.trim().replace(/\s+/g,' ') || '';
+      if (id && text) shapes.push('Shape '+id+': "'+text+'"');
+    });
+    doc.querySelectorAll('Connect').forEach(c => {
+      const f = c.getAttribute('FromSheet'), t = c.getAttribute('ToSheet');
+      if (f && t) conns.push(f+' → '+t);
+    });
+  }
+  const content = 'Shapes:\n'+shapes.join('\n')+'\n\nConnections:\n'+conns.join('\n');
+  return v2TextToMermaid(content, 'Visio diagram', ep, key);
+}
+
+async function v2TextToMermaid(content, label, ep, key) {
+  const body = content.length > 8000 ? content.substring(0,8000)+'…[truncated]' : content;
+  return v2LLM(ep, key, [
+    { role:'system', content: V2_SYS },
+    { role:'user', content: 'Convert this '+label+' content into a Mermaid flowchart. Identify the main process or workflow and represent it with nodes, edges and labels. Use appropriate classDefs.\n\n'+body }
+  ]);
+}
+
+function v2SendToStudio() {
+  const code = document.getElementById('v2-out').value.trim();
+  if (!code) return;
+  switchTab('v1');
+  document.getElementById('editor').value = code;
+  renderDiagram();
+  toast('Opened in Studio ✓');
+}
+function v2CopyCode() {
+  navigator.clipboard.writeText(document.getElementById('v2-out').value)
+    .then(() => toast('Copied ✓')).catch(() => toast('Copy failed', 'warn'));
+}
+function v2ClearResult() {
+  document.getElementById('v2-out').classList.remove('show');
+  document.getElementById('v2-ract').classList.remove('show');
+  document.getElementById('v2-empty').classList.remove('hide');
+  document.getElementById('v2-out').value = '';
+  document.getElementById('v2-preview-svg').innerHTML = '';
+  document.getElementById('v2-preview-empty').style.display = '';
+}
+
+// ── V2 PREVIEW ZOOM ──
+let v2Scale = 1;
+function v2ApplyZoom() {
+  document.getElementById('v2-preview-svg').style.transform = `scale(${v2Scale})`;
+  document.getElementById('v2-zoom-pct').textContent = Math.round(v2Scale * 100) + '%';
+}
+function v2ZoomIn()    { v2Scale = Math.min(v2Scale * 1.25, 4);   v2ApplyZoom(); }
+function v2ZoomOut()   { v2Scale = Math.max(v2Scale / 1.25, 0.2); v2ApplyZoom(); }
+function v2ZoomReset() { v2Scale = 1; v2ApplyZoom(); }
+
+// ── V2 FULLSCREEN ──
+// ── V2 FIT TO PANE ──
+function v2FitToPane() {
+  const svg = document.querySelector('#v2-preview-svg svg');
+  if (!svg) { toast('No diagram to fit — convert a file first', 'warn'); return; }
+  const body = document.getElementById('v2-preview-body');
+  const bodyW = body.clientWidth  - 40;  // 20px padding each side
+  const bodyH = body.clientHeight - 40;
+  const svgW  = svg.scrollWidth  || svg.getBoundingClientRect().width  || 800;
+  const svgH  = svg.scrollHeight || svg.getBoundingClientRect().height || 600;
+  const scaleX = bodyW / svgW;
+  const scaleY = bodyH / svgH;
+  v2Scale = Math.min(scaleX, scaleY, 4);
+  v2ApplyZoom();
+}
+
+let v2FsScale = 1;  // kept for safety, no longer used by overlay
+
+document.getElementById('v2-preview-body').addEventListener('wheel', e => {
+  if (!document.getElementById('v2-preview-svg').innerHTML) return;
+  e.preventDefault();
+  v2Scale = Math.min(Math.max(v2Scale * (e.deltaY < 0 ? 1.1 : 0.9), 0.2), 4);
+  v2ApplyZoom();
+}, { passive: false });
+
+function v2SanitiseMermaid(code) {
+  return code
+    // Remove <br> and <br/> inside labels — replace with a space
+    .replace(/<br\s*\/?>/gi, ' ')
+    // Fix " ::: class" (space before :::) → ":::class"
+    .replace(/"\s*:::\s*/g, '":::')
+    // Fix ]\s*:::\s* → ]:::
+    .replace(/\]\s*:::\s*/g, ']:::')
+    // Fix )\s*:::\s* → ):::
+    .replace(/\)\s*:::\s*/g, '):::')
+    // Strip stray backtick fences the model sometimes emits
+    .replace(/^```(?:mermaid)?\s*/i, '').replace(/\s*```$/i, '').trim();
+}
+
+let v2PreviewDebounce = null;
+function v2RenderPreview() {
+  clearTimeout(v2PreviewDebounce);
+  v2PreviewDebounce = setTimeout(async () => {
+    const raw  = document.getElementById('v2-out').value.trim();
+    const code = v2SanitiseMermaid(raw);
+    const svgEl   = document.getElementById('v2-preview-svg');
+    const emptyEl = document.getElementById('v2-preview-empty');
+    if (!code) { svgEl.innerHTML = ''; emptyEl.style.display = ''; return; }
+    try {
+      const themed = ChartisTheme.injectTheme(code);
+      const { svg } = await mermaid.render('v2-prev-' + Date.now(), themed);
+      svgEl.innerHTML = svg;
+      const renderedSvg = svgEl.querySelector('svg');
+      if (renderedSvg) { renderedSvg.style.background = 'transparent'; renderedSvg.style.maxWidth = '100%'; }
+      emptyEl.style.display = 'none';
+      v2ZoomReset();
+    } catch(e) {
+      svgEl.innerHTML = `<div class="v2-preview-err">⚠ ${e.message || e}</div>`;
+      emptyEl.style.display = 'none';
+    }
+  }, 600);
+}
+
+// ── V2 CHAT ──
+const v2ChatHistory = [];
+
+function v2ChatAddMsg(role, text, extra = {}) {
+  const body = document.getElementById('v2-chat-body');
+  const el = document.createElement('div');
+  el.className = 'v2-chat-msg ' + role + (extra.thinking ? ' thinking' : '');
+  el.textContent = text;
+  if (extra.id) el.id = extra.id;
+  body.appendChild(el);
+  body.scrollTop = body.scrollHeight;
+  return el;
+}
+
+function v2ClearChat() {
+  v2ChatHistory.length = 0;
+  document.getElementById('v2-chat-body').innerHTML = '';
+}
+
+async function v2ChatSend() {
+  const input = document.getElementById('v2-chat-input');
+  const sendBtn = document.getElementById('v2-chat-send');
+  const userMsg = input.value.trim();
+  if (!userMsg) return;
+
+  const currentCode = document.getElementById('v2-out').value.trim();
+  if (!currentCode) {
+    v2ChatAddMsg('ai', '⚠ No diagram code yet — convert a file first, then ask me to make changes.');
+    return;
+  }
+
+  const ep  = localStorage.getItem('chartis_v2_ep')  || '';
+  const key = localStorage.getItem('chartis_v2_key') || '';
+  if (!ep || !key) {
+    v2ChatAddMsg('ai', '⚠ Configure your AI endpoint and key first using the ⚙ Configure AI button above.');
+    return;
+  }
+
+  // Render user bubble
+  v2ChatAddMsg('user', userMsg);
+  input.value = '';
+  input.style.height = 'auto';
+  sendBtn.disabled = true;
+
+  // Thinking indicator
+  const thinkingEl = v2ChatAddMsg('ai', 'Thinking…', { thinking: true, id: 'v2-chat-thinking' });
+
+  // Build message history for context
+  const systemMsg = {
+    role: 'system',
+    content: `You are an expert Mermaid diagram editor. The user will give you instructions to modify the current Mermaid diagram.
+Return ONLY the complete updated Mermaid code — no markdown fences, no explanation, no commentary.
+Apply the user's requested change while preserving unchanged parts of the diagram.
+
+${V2_SYS.split('\n').slice(1).join('\n')}`
+  };
+
+  // Keep last 6 exchanges for context, plus always include current code
+  const contextMsgs = v2ChatHistory.slice(-12);
+  const userPrompt = `Current Mermaid code:\n\`\`\`\n${currentCode}\n\`\`\`\n\nInstruction: ${userMsg}`;
+
+  try {
+    const updatedCode = await v2LLM(ep, key, [
+      systemMsg,
+      ...contextMsgs,
+      { role: 'user', content: userPrompt }
+    ]);
+
+    // Store exchange in history
+    v2ChatHistory.push({ role: 'user', content: userPrompt });
+    v2ChatHistory.push({ role: 'assistant', content: updatedCode });
+
+    // Apply sanitised code
+    const sanitised = v2SanitiseMermaid(updatedCode);
+    document.getElementById('v2-out').value = sanitised;
+    document.getElementById('v2-out').classList.add('show');
+    document.getElementById('v2-ract').classList.add('show');
+    document.getElementById('v2-empty').classList.add('hide');
+
+    // Replace thinking with confirmation
+    thinkingEl.remove();
+    v2ChatAddMsg('ai', '✓ Diagram updated. You can keep refining it or click "Open in Studio" to render the full version.');
+    v2RenderPreview();
+  } catch(err) {
+    thinkingEl.remove();
+    v2ChatAddMsg('ai', '⚠ Error: ' + (err.message || err));
+  } finally {
+    sendBtn.disabled = false;
+    input.focus();
+  }
+}
+
+// ── INIT ──
+loadSample('p2p');
+</script>
+</body>
+</html>

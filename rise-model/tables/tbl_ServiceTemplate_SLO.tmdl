@@ -1,0 +1,103 @@
+table tbl_ServiceTemplate_SLO
+	lineageTag: a672a6cf-5101-4fea-8285-df4c935ae462
+
+	column ID
+		dataType: string
+		lineageTag: 1db0d842-e16b-43ed-a8dc-351d77566444
+		summarizeBy: none
+		sourceColumn: ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		dataType: string
+		lineageTag: cf86080e-0d51-4abb-9b9e-fdb37afb443a
+		summarizeBy: none
+		sourceColumn: Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Description
+		dataType: string
+		lineageTag: 2282790e-a8c6-4c99-ad57-61d6ab9bcb94
+		summarizeBy: none
+		sourceColumn: Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Delivery Unit'
+		dataType: string
+		lineageTag: 8cb7bee2-d6ac-430c-bdfc-e0b3d20c4c7f
+		summarizeBy: none
+		sourceColumn: Delivery Unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Preparation Duration'
+		dataType: string
+		lineageTag: 95b9ba3a-8d77-4a58-b618-f1ed1eb7cb1d
+		summarizeBy: none
+		sourceColumn: Preparation Duration
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Execution Duration'
+		dataType: string
+		lineageTag: bccb55d2-2e0b-45d1-93c7-d182e620c518
+		summarizeBy: none
+		sourceColumn: Execution Duration
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Post Processing'
+		dataType: string
+		lineageTag: 97573604-8d28-4548-b90c-d2e94c8d756d
+		summarizeBy: none
+		sourceColumn: Post Processing
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Duration'
+		dataType: string
+		lineageTag: 28fa6de4-5cbe-4b9c-9ebb-d79e76e611b5
+		summarizeBy: none
+		sourceColumn: Total Duration
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lead Time'
+		dataType: string
+		lineageTag: 677756e7-076b-411b-ab65-ae2297783b5e
+		summarizeBy: none
+		sourceColumn: Lead Time
+
+		annotation SummarizationSetBy = Automatic
+
+	column Identifier
+		dataType: string
+		lineageTag: a4e88346-8594-4c93-baca-b32ca5d43273
+		summarizeBy: none
+		sourceColumn: Identifier
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Landscape Entity Type'
+		dataType: string
+		lineageTag: 917d86e5-9920-483a-b185-c0f5a889926a
+		summarizeBy: none
+		sourceColumn: Landscape Entity Type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition tbl_ServiceTemplate_SLO = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(Web.Contents("https://microsoft.sharepoint.com/teams/SAPBestPracticesonRISE/Shared%20Documents/SAP%20Enterprise%20Cloud%20Services%20(ECS)/Service%20Templates%20%5bAll%20Offerings%5d%20-%20As%20of%2008.26.2025.xlsx"), null, true),
+				    tbl_ServiceTemplate_SLO_Table = Source{[Item="tbl_ServiceTemplate_SLO",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(tbl_ServiceTemplate_SLO_Table,{{"ID", type text}, {"Name", type text}, {"Description", type text}, {"Delivery Unit", type text}, {"Preparation Duration", type text}, {"Execution Duration", type text}, {"Post Processing", type text}, {"Total Duration", type text}, {"Lead Time", type text}, {"Identifier", type text}, {"Landscape Entity Type", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

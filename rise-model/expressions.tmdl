@@ -1,0 +1,165 @@
+expression Parameter1 = #"Sample File" meta [IsParameterQuery=true, BinaryIdentifier=#"Sample File", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: bc3a9f4f-2a9b-4c2a-bdda-eb8609792c0e
+	queryGroup: 'Transform File from Query1\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform Sample File' =
+		let
+		    Source = Excel.Workbook(Parameter1, null, true),
+		    #"Page 2" = Source{[Name="Page 1"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Page 2", [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+	lineageTag: 1dfd0711-8974-4650-8be5-5f1cfc94c896
+	queryGroup: 'Transform File from Query1'
+
+	annotation PBI_ResultType = Table
+
+expression 'Sample File' =
+		let
+		    Source = SharePoint.Files("https://microsoft.sharepoint.com/teams/MSFTSAPRISETeamCollab/", [ApiVersion = 15]),
+		    #"Filtered Rows" = Table.SelectRows(Source, each ([Folder Path] = "https://microsoft.sharepoint.com/teams/MSFTSAPRISETeamCollab/Shared Documents/Documents/00. Governance Content & Artifacts/03. SAP NS2 Ticket & Case Data/")),
+		    Navigation1 = #"Filtered Rows"{0}[Content]
+		in
+		    Navigation1
+	lineageTag: 10da4ae5-8715-4479-b15a-981579919af5
+	queryGroup: 'Transform File from Query1\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform File' =
+		let
+		    Source = (Parameter1 as binary) => let
+		    Source = Excel.Workbook(Parameter1, null, true),
+		    #"Page 2" = Source{[Name="Page 1"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Page 2", [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+		in
+		    Source
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transform Sample File""}" ]
+	lineageTag: cc8faf65-f766-428a-8a90-9c914ef34e9c
+	queryGroup: 'Transform File from Query1\Helper Queries'
+
+	annotation PBI_ResultType = Function
+
+expression Parameter2 = #"Sample File (2)" meta [IsParameterQuery=true, BinaryIdentifier=#"Sample File (2)", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: f91765b8-0f67-4dfa-8f90-856d14ff60d3
+	queryGroup: 'Transform File from Query1 (2)\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform Sample File (2)' =
+		let
+		    Source = Excel.Workbook(Parameter2, null, true),
+		    tbl_NS2_Tickets_Table = Source{[Item="tbl_NS2_Tickets",Kind="Table"]}[Data]
+		in
+		    tbl_NS2_Tickets_Table
+	lineageTag: 16e3661e-e1f5-419a-90e8-661fdfc6b5f1
+	queryGroup: 'Transform File from Query1 (2)'
+
+	annotation PBI_ResultType = Table
+
+expression 'Sample File (2)' =
+		let
+		    Source = SharePoint.Files("https://microsoft.sharepoint.com/teams/MSFTSAPRISETeamCollab/", [ApiVersion = 15]),
+		    #"Filtered Rows" = Table.SelectRows(Source, each ([Folder Path] = "https://microsoft.sharepoint.com/teams/MSFTSAPRISETeamCollab/Shared Documents/Documents/00. Governance Content & Artifacts/03. SAP NS2 Ticket & Case Data/") and ([Name] = "NS2_Ticket_Extract.xlsx")),
+		    Navigation1 = #"Filtered Rows"{0}[Content]
+		in
+		    Navigation1
+	lineageTag: 7baf50a6-f101-43e9-87b2-2937686ff8a1
+	queryGroup: 'Transform File from Query1 (2)\Helper Queries'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform File (2)' =
+		let
+		    Source = (Parameter2 as binary) => let
+		    Source = Excel.Workbook(Parameter2, null, true),
+		    tbl_NS2_Tickets_Table = Source{[Item="tbl_NS2_Tickets",Kind="Table"]}[Data]
+		in
+		    tbl_NS2_Tickets_Table
+		in
+		    Source
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transform Sample File (2)""}" ]
+	lineageTag: c0691e6b-1849-4664-8872-c479bcabce9c
+	queryGroup: 'Transform File from Query1 (2)\Helper Queries'
+
+	annotation PBI_ResultType = Function
+
+expression Parameter3 = #"Sample File (4)" meta [IsParameterQuery=true, BinaryIdentifier=#"Sample File (4)", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: eaebc036-0cd5-4d5b-a077-212b79f04db9
+	queryGroup: 'Transform File from NS2_Cases (2)\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform File (3)' =
+		let
+		    Source = (Parameter2) => let
+		        Source = Excel.Workbook(Parameter2, null, true),
+		        tbl_NS2_Tickets_Table = Source{[Item="tbl_NS2_Tickets",Kind="Table"]}[Data]
+		    in
+		        tbl_NS2_Tickets_Table
+		in
+		    Source
+	lineageTag: 189ef595-9dab-4ffe-9914-591ff33996b6
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+
+expression 'Sample File (3)' =
+		let
+		    Source = SharePoint.Files("https://microsoft.sharepoint.com/teams/MSFTSAPRISETeamCollab/", [ApiVersion = 15]),
+		    #"Filtered Rows" = Table.SelectRows(Source, each ([Folder Path] = "https://microsoft.sharepoint.com/teams/MSFTSAPRISETeamCollab/Shared Documents/Documents/00. Governance Content & Artifacts/03. SAP NS2 Ticket & Case Data/") and ([Name] = "NS2_Ticket_Extract.xlsx")),
+		    Navigation1 = #"Filtered Rows"{0}[Content]
+		in
+		    Navigation1
+	lineageTag: 8f2076d6-879e-4ce1-8c33-48a9b728b5d5
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform Sample File (3)' =
+		let
+		    Source = Excel.Workbook(Parameter3, null, true),
+		    tbl_NS2_ChangeRequests_Table = Source{[Item="tbl_NS2_ChangeRequests",Kind="Table"]}[Data]
+		in
+		    tbl_NS2_ChangeRequests_Table
+	lineageTag: 617405b5-59cc-4e0f-9c57-6ea2a2a93a9b
+	queryGroup: 'Transform File from NS2_Cases (2)'
+
+	annotation PBI_ResultType = Table
+
+expression 'Sample File (4)' =
+		let
+		    Source = SharePoint.Files("https://microsoft.sharepoint.com/teams/MSFTSAPRISETeamCollab/", [ApiVersion = 15]),
+		    #"Filtered Rows" = Table.SelectRows(Source, each ([Folder Path] = "https://microsoft.sharepoint.com/teams/MSFTSAPRISETeamCollab/Shared Documents/Documents/00. Governance Content & Artifacts/03. SAP NS2 Ticket & Case Data/") and ([Name] = "NS2 Tickets_Change Requests.xlsx")),
+		    #"Filtered Hidden Files1" = Table.SelectRows(#"Filtered Rows", each [Attributes]?[Hidden]? <> true),
+		    Navigation1 = #"Filtered Hidden Files1"{0}[Content]
+		in
+		    Navigation1
+	lineageTag: 76247e67-e0cb-4c09-a602-18eb0f0b9e25
+	queryGroup: 'Transform File from NS2_Cases (2)\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform File (4)' =
+		let
+		    Source = (Parameter3 as binary) => let
+		    Source = Excel.Workbook(Parameter3, null, true),
+		    tbl_NS2_ChangeRequests_Table = Source{[Item="tbl_NS2_ChangeRequests",Kind="Table"]}[Data]
+		in
+		    tbl_NS2_ChangeRequests_Table
+		in
+		    Source
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transform Sample File (3)""}" ]
+	lineageTag: b045a870-358b-49a8-a9c6-0ab2e3a9ab7d
+	queryGroup: 'Transform File from NS2_Cases (2)\Helper Queries'
+
+	annotation PBI_ResultType = Function
+

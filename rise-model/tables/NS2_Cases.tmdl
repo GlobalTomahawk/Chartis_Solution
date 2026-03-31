@@ -1,0 +1,306 @@
+table NS2_Cases
+	lineageTag: 24a441de-65de-4b40-95e8-025d75763b71
+
+	column 'Source.Name'
+		dataType: string
+		lineageTag: 3af886a0-3d48-4064-8177-2e64e6761afb
+		summarizeBy: none
+		sourceColumn: Source.Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Number
+		dataType: string
+		lineageTag: b3014836-2154-4194-9dbe-30d57773b494
+		summarizeBy: none
+		sourceColumn: Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column Account
+		dataType: string
+		lineageTag: b22383b6-e508-44af-8661-b227bf25fdd5
+		summarizeBy: none
+		sourceColumn: Account
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Short description'
+		dataType: string
+		lineageTag: eea4b796-28c7-43bc-be78-9e9c9a380d42
+		summarizeBy: none
+		sourceColumn: Short description
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer Ticket#'
+		dataType: string
+		lineageTag: ce2f3667-8762-4cff-8906-ef1d5b6f334a
+		summarizeBy: none
+		sourceColumn: Customer Ticket#
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product
+		dataType: string
+		lineageTag: b2eb9cc2-d4b1-46ae-a9a6-b2b271b55999
+		summarizeBy: none
+		sourceColumn: Product
+
+		annotation SummarizationSetBy = Automatic
+
+	column Contact
+		dataType: string
+		lineageTag: cca1e441-1281-48a5-8c3f-138b25f9f1de
+		summarizeBy: none
+		sourceColumn: Contact
+
+		annotation SummarizationSetBy = Automatic
+
+	column Priority
+		dataType: string
+		lineageTag: dfcc9de2-2818-4461-b882-fdbea9d9bd8d
+		summarizeBy: none
+		sourceColumn: Priority
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		dataType: string
+		lineageTag: 993f2933-35f3-400c-bb29-e7b6425a99b0
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation __PBI_SemanticLinks = [{"LinkTarget":{"TableName":"NS2_Cases","TableItemName":"State (groups)","ObjectType":4},"LinkType":"UsedInGroup"}]
+
+	column 'Action Status'
+		dataType: string
+		lineageTag: 042c7ff2-d912-4f60-b5e7-7cbf25407302
+		summarizeBy: none
+		sourceColumn: Action Status
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation __PBI_SemanticLinks = [{"LinkTarget":{"TableName":"NS2_Cases","TableItemName":"Action_With?","ObjectType":4},"LinkType":"UsedInGroup"}]
+
+	column Updated
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: fccb6be3-0778-4ef0-be58-11c91544faa8
+		summarizeBy: none
+		sourceColumn: Updated
+
+		variation Variation
+			isDefault
+			relationship: ab0c6f6e-1dc9-46e2-9576-5c710806afa5
+			defaultHierarchy: LocalDateTable_be62c0fa-029b-4ca0-844c-53b844b4a6c9.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Created
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: cc45cbb9-e79d-4109-90e5-ef8e444c8991
+		summarizeBy: none
+		sourceColumn: Created
+
+		variation Variation
+			isDefault
+			relationship: 44f47a8f-c0f5-4409-a353-d3e51c5cb67d
+			defaultHierarchy: LocalDateTable_9409efa3-1205-4b33-ab28-75ba47544b7e.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Component
+		dataType: string
+		lineageTag: 3d600c84-a34f-4c2b-a194-3335eb94b082
+		summarizeBy: none
+		sourceColumn: Component
+
+		annotation SummarizationSetBy = Automatic
+
+	column Description
+		dataType: string
+		lineageTag: 51097fc5-b659-419c-8ad3-48003651c176
+		summarizeBy: none
+		sourceColumn: Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Business impact'
+		dataType: string
+		lineageTag: 18acc407-ebb2-4969-9e9f-925b35375abe
+		summarizeBy: none
+		sourceColumn: Business impact
+
+		annotation SummarizationSetBy = Automatic
+
+	column Installation
+		dataType: int64
+		formatString: 0
+		lineageTag: eec33c53-03f8-41e2-b7df-9c9b73decdda
+		summarizeBy: sum
+		sourceColumn: Installation
+
+		annotation SummarizationSetBy = Automatic
+
+	column System
+		dataType: string
+		lineageTag: bf3f8741-28ee-4783-8456-bc9806bc83ae
+		summarizeBy: none
+		sourceColumn: System
+
+		annotation SummarizationSetBy = Automatic
+
+	column Resolved
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 7477fffe-f7b7-4cf7-b1ce-cbb1571ed5cf
+		summarizeBy: none
+		sourceColumn: Resolved
+
+		variation Variation
+			isDefault
+			relationship: 2988cb17-9a5b-427f-9ae9-41e8e5a09ee2
+			defaultHierarchy: LocalDateTable_7bcffa38-d38c-462e-a1e6-902baafc8dfc.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Resolution notes'
+		dataType: string
+		lineageTag: 62bd1cfd-4f5d-451f-93a4-5e686c98f018
+		summarizeBy: none
+		sourceColumn: Resolution notes
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'State (groups)' =
+			SWITCH(
+				TRUE,
+				ISBLANK('NS2_Cases'[State]),
+				"(Blank)",
+				'NS2_Cases'[State] IN {"Awaiting Info"},
+				"01 - Awaiting Info",
+				'NS2_Cases'[State] IN {"Resolved"},
+				"02 - Resolved",
+				'NS2_Cases'[State] IN {"Cancelled"},
+				"03 - Cancelled",
+				'NS2_Cases'[State] IN {"Closed"},
+				"04 - Closed",
+				'NS2_Cases'[State]
+			)
+		lineageTag: 6bd2a650-ea47-49c8-bed0-529d907bc998
+		summarizeBy: none
+
+		extendedProperty GroupingMetadata = {"version":0,"groupedColumns":[{"Column":{"Expression":{"SourceRef":{"Entity":"NS2_Cases"}},"Property":"State"}}]}
+
+		annotation GroupingDesignState = {"Version":0,"Sources":[{"Name":"q","Entity":"NS2_Cases"}],"GroupedColumns":[{"Column":{"Expression":{"SourceRef":{"Source":"q"}},"Property":"State"}}],"GroupItems":[{"DisplayName":"(Blank)","BlankDefaultPlaceholder":true},{"DisplayName":"01 - Awaiting Info","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"q"}},"Property":"State"}}],"Values":[[{"Literal":{"Value":"'Awaiting Info'"}}]]}}},{"DisplayName":"02 - Resolved","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"q"}},"Property":"State"}}],"Values":[[{"Literal":{"Value":"'Resolved'"}}]]}}},{"DisplayName":"03 - Cancelled","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"q"}},"Property":"State"}}],"Values":[[{"Literal":{"Value":"'Cancelled'"}}]]}}},{"DisplayName":"04 - Closed","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"q"}},"Property":"State"}}],"Values":[[{"Literal":{"Value":"'Closed'"}}]]}}}]}
+
+		annotation SummarizationSetBy = Automatic
+
+	column Created_On_Date = ```
+			NS2_Cases[Created] 
+			```
+		formatString: Short Date
+		lineageTag: c45d6f55-5b80-413f-a051-95a1b3fc88f2
+		summarizeBy: none
+
+		variation Variation
+			isDefault
+			relationship: 67699af0-3a13-4ace-acee-7be04c6f6de7
+			defaultHierarchy: LocalDateTable_c6054da7-49d8-4dfe-a8f4-f5fb41e58ba1.'Date Hierarchy'
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Created On-Date'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 031dc800-706d-4496-8124-92859488a5a3
+		summarizeBy: none
+		sourceColumn: Created On-Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Time-to-Resolve = DATEDIFF(NS2_Cases[Created],NS2_Cases[Resolved],DAY)
+		formatString: 0
+		lineageTag: fa27f597-2207-4fa6-a92a-72d678c3eb4d
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SLA Breached?' = if(NS2_Cases[Time-to-Resolve]>=7,"YES","NO")
+		lineageTag: 677f22c0-5069-431e-ab9e-117b0d6d0489
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Action_With? =
+			SWITCH(
+				TRUE,
+				ISBLANK('NS2_Cases'[Action Status]),
+				"(Blank)",
+				'NS2_Cases'[Action Status] IN {"Confirmed Automatically",
+					"Confirmed Manually"},
+				"0_Action Confirmed [Auto & Manual]",
+				'NS2_Cases'[Action Status] IN {"In Process by SAP"},
+				"0_w/SAP",
+				'NS2_Cases'[Action Status] IN {"Customer Action",
+					"Partner Action"},
+				"1_w/Microsoft",
+				'NS2_Cases'[Action Status]
+			)
+		lineageTag: b951850f-44fd-49fc-b9fd-ddb7da64b5a9
+		summarizeBy: none
+
+		extendedProperty GroupingMetadata = {"version":0,"groupedColumns":[{"Column":{"Expression":{"SourceRef":{"Entity":"NS2_Cases"}},"Property":"Action Status"}}]}
+
+		annotation GroupingDesignState = {"Version":0,"Sources":[{"Name":"n","Entity":"NS2_Cases"}],"GroupedColumns":[{"Column":{"Expression":{"SourceRef":{"Source":"n"}},"Property":"Action Status"}}],"GroupItems":[{"DisplayName":"(Blank)","BlankDefaultPlaceholder":true},{"DisplayName":"0_Action Confirmed [Auto & Manual]","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"n"}},"Property":"Action Status"}}],"Values":[[{"Literal":{"Value":"'Confirmed Automatically'"}}],[{"Literal":{"Value":"'Confirmed Manually'"}}]]}}},{"DisplayName":"0_w/SAP","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"n"}},"Property":"Action Status"}}],"Values":[[{"Literal":{"Value":"'In Process by SAP'"}}]]}}},{"DisplayName":"1_w/Microsoft","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"n"}},"Property":"Action Status"}}],"Values":[[{"Literal":{"Value":"'Customer Action'"}}],[{"Literal":{"Value":"'Partner Action'"}}]]}}}]}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Not Resolved' = ```
+			
+			IF(
+			    OR(
+			        NS2_Cases[State] = "Resolved",
+			        NS2_Cases[State] = "Closed"
+			    ),
+			    "YES",
+			    "NO"
+			)
+			
+			```
+		lineageTag: e727ab35-ef3b-4ab8-b836-71fabf4206c9
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition NS2_Cases = m
+		mode: import
+		source =
+				let
+				    Source = SharePoint.Files("https://microsoft.sharepoint.com/teams/MSFTSAPRISETeamCollab/", [ApiVersion = 15]),
+				    #"Filtered Rows" = Table.SelectRows(Source, each ([Folder Path] = "https://microsoft.sharepoint.com/teams/MSFTSAPRISETeamCollab/Shared Documents/Documents/00. Governance Content & Artifacts/03. SAP NS2 Ticket & Case Data/") and ([Name] = "NS2_Ticket_Extract.xlsx")),
+				    #"Filtered Hidden Files1" = Table.SelectRows(#"Filtered Rows", each [Attributes]?[Hidden]? <> true),
+				    #"Invoke Custom Function1" = Table.AddColumn(#"Filtered Hidden Files1", "Transform File (2)", each #"Transform File (2)"([Content])),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Invoke Custom Function1", {"Name", "Source.Name"}),
+				    #"Removed Other Columns1" = Table.SelectColumns(#"Renamed Columns1", {"Source.Name", "Transform File (2)"}),
+				    #"Expanded Table Column1" = Table.ExpandTableColumn(#"Removed Other Columns1", "Transform File (2)", Table.ColumnNames(#"Transform File (2)"(#"Sample File (2)"))),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Table Column1",{{"Source.Name", type text}, {"Number", type text}, {"Account", type text}, {"Short description", type text}, {"Customer Ticket#", type any}, {"Product", type text}, {"Contact", type text}, {"Priority", type text}, {"State", type text}, {"Action Status", type text}, {"Updated", type datetime}, {"Created", type datetime}, {"Component", type text}, {"Description", type text}, {"Business impact", type text}, {"Installation", Int64.Type}, {"System", type text}, {"Resolved", type datetime}, {"Resolution notes", type text}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type", "Created On-Date", each [Created]),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"Created On-Date", type date}})
+				in
+				    #"Changed Type1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

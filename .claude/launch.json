@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "chartis-static",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["/c/git/chartis/serve.sh"],
+      "port": 3000
+    }
+  ]
+}

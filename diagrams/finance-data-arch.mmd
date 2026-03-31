@@ -1,0 +1,29 @@
+%% Chartis Process Diagram
+%% Owner: Enterprise Architecture Team
+%% Effective Date: 2026-01-15
+%% Change Summary: Initial architecture documentation
+%% Status: Approved
+%% Version: 1
+
+flowchart TD
+    SAP["SAP ERP\n(Source of Truth)"]:::source --> ETL
+    SFD["Salesforce\n(CRM)"]:::source --> ETL
+    LEG["Legacy Systems\n(Oracle, JDE)"]:::source --> ETL
+
+    ETL["ETL Pipeline\n(Azure Data Factory)"]:::azure --> DW
+    DW["Finance Data Warehouse\n(Azure Synapse)"]:::azure --> RPT
+    DW --> MDL
+
+    MDL["Financial Models\n(Power BI Premium)"]:::pbi --> DASH
+    RPT["Regulatory Reports\n(Automated)"]:::output
+    DASH["Executive Dashboard\n(Power BI)"]:::pbi --> EXEC
+
+    EXEC["Finance Leadership\n(Consumers)"]:::consumer
+    RPT --> AUDIT["Audit Trail\n(Immutable Log)"]:::audit
+
+    classDef source fill:#1a2d42,stroke:#0077b6,color:#e8f4f8
+    classDef azure fill:#1e3a5f,stroke:#00b4d8,color:#e8f4f8
+    classDef pbi fill:#2a3a1e,stroke:#00c896,color:#e8f4f8
+    classDef output fill:#2a4a6b,stroke:#00b4d8,color:#e8f4f8
+    classDef consumer fill:#1e3a5f,stroke:#f4a261,color:#f4a261
+    classDef audit fill:#3a2a1e,stroke:#f4a261,color:#e8f4f8

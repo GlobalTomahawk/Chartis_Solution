@@ -1,0 +1,52 @@
+%% Chartis Changelog
+%% Owner: SAP Centre of Excellence — Priya Nair
+%% Effective Date: 2026-01-08
+%% Change Summary: Initial documentation of SAP MM procurement cycle; added dual approval threshold per policy update POL-2026-003
+%% Status: Approved
+%% Process Area: SAP-ERP
+
+flowchart LR
+    subgraph DEMAND["Demand"]
+        REQ["🙋 Requestor\nCreates PR\n(ME51N)"]
+    end
+
+    subgraph APPROVAL["Approval"]
+        MGR1{"Line Manager\nApproval\n≤ $10K"}
+        MGR2{"Director\nApproval\n> $10K"}
+    end
+
+    subgraph PROCUREMENT["Procurement"]
+        PUR["👩‍💼 Buyer\nCreates PO\n(ME21N)"]
+        RFQQ["📋 Optional RFQ\n(ME41) for\n> $50K"]
+    end
+
+    subgraph FULFILLMENT["Fulfilment"]
+        VEND["🏭 Vendor\nOrder\nConfirmation"]
+        SHIP["🚚 Shipment &\nDelivery\nAdvice"]
+        GR["📦 Goods Receipt\n(MIGO)\nWarehouse Team"]
+    end
+
+    subgraph INVOICE["Invoice & Pay"]
+        IV["📩 Invoice\nReceipt\n(MIRO)"]
+        TM{"3-Way Match\nPO / GR / IV\n(SAP MM-IV)"}
+        DISPUTE["⚠️ Dispute\nResolution\n(AP Analyst)"]
+        FI["✅ FI Posting\n(FB60)\nAccounts Payable"]
+        F110["💳 Payment Run\nF110 — Weekly\nTreasury"]
+    end
+
+    REQ --> MGR1
+    MGR1 -->|"≤ $10K"| PUR
+    MGR1 -->|"> $10K"| MGR2
+    MGR2 --> PUR
+    PUR -->|"> $50K"| RFQQ
+    RFQQ -->|"Best Quote\nSelected"| PUR
+    PUR --> VEND
+    VEND --> SHIP
+    SHIP --> GR
+    GR --> TM
+    IV --> TM
+    PUR -->|"PO Copy"| TM
+    TM -->|"✅ Matched"| FI
+    TM -->|"❌ Variance\n> Tolerance"| DISPUTE
+    DISPUTE -->|"Resolved"| TM
+    FI --> F110

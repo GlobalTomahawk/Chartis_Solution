@@ -1,0 +1,72 @@
+%%  Owner: Justin Mah
+%%  Effective Date: 2026-03-26
+%%  Change: Converted from Fed Data Warehouse PNG - Cold-Path Reporting Architecture
+%%  Approved By: 
+%%  Status: Draft
+%%  Process Area: Finance
+
+flowchart LR
+    %% Source Systems
+    subgraph SOURCES["① SAP S/4 & EDL — Source Systems"]
+        A[MSF SAP S4]
+        B[Corp SAP MNS]
+        C[Ledger PMC]
+        D[Collector PME]
+    end
+
+    %% Data Lakes feeding into Data Warehouse
+    subgraph LAKES["Data Lakes"]
+        E[Enterprise Data Lake]
+        F[Finance Data Lake]
+        G[HROD Data Lake]
+        H[Partner Integration Service]
+    end
+
+    %% Data Warehouse
+    subgraph DW["② Data Warehouse — Azure Synapse"]
+        I[Synapse Pipelines + Spark]
+        J[Data Lake]
+        K[Synapse Pipelines + Spark]
+        L["ETL Pipeline — Extract, Transform, Load
+        Data Mapping & Business Rules Application
+        Financial Hierarchies & Aggregation
+        Validated & Enriched Data for Power BI"]
+    end
+
+    %% Presentation Layer
+    subgraph PRESENT["③ Present & Serve — PowerBI"]
+        M[MSF SAP S4]
+        N[NG Sales]
+        O[Finance Data Lake]
+        P[Federal Data Lake]
+        Q[Power BI]
+        R[F5 Data and Insights]
+        S[MINT]
+    end
+
+    %% Connections — Sources to Data Lakes
+    A --> E
+    A --> F
+    B --> E
+    C --> G
+    D --> H
+
+    %% Data Lakes to Data Warehouse
+    E --> I
+    F --> I
+    G --> I
+    H --> I
+
+    %% Data Warehouse internal flow
+    I --> J
+    J --> K
+    K --> L
+
+    %% Data Warehouse to Presentation
+    K --> M
+    K --> N
+    K --> O
+    K --> P
+    P --> Q
+    Q --> R
+    Q --> S

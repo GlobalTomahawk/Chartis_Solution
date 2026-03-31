@@ -1,0 +1,227 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "Container",
+      "style": "emphasis",
+      "bleed": true,
+      "items": [
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": "auto",
+              "items": [
+                {
+                  "type": "Image",
+                  "url": "https://chartis.microsoft.com/assets/chartis-icon.png",
+                  "altText": "Chartis",
+                  "width": "32px",
+                  "height": "32px"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": "stretch",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "Chartis — Diagram Update",
+                  "weight": "Bolder",
+                  "size": "Medium",
+                  "color": "Accent"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "A diagram in your Process Area has been submitted for review.",
+                  "size": "Small",
+                  "isSubtle": true,
+                  "wrap": true,
+                  "spacing": "None"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "spacing": "Medium",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "{{DiagramName}}",
+          "weight": "Bolder",
+          "size": "Large",
+          "wrap": true
+        },
+        {
+          "type": "FactSet",
+          "facts": [
+            {
+              "title": "Process Area",
+              "value": "{{ProcessArea}}"
+            },
+            {
+              "title": "Owner",
+              "value": "{{OwnerName}}"
+            },
+            {
+              "title": "Effective Date",
+              "value": "{{EffectiveDate}}"
+            },
+            {
+              "title": "Version",
+              "value": "{{VersionNumber}}"
+            },
+            {
+              "title": "Change Summary",
+              "value": "{{ChangeSummary}}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "spacing": "Medium",
+      "separator": true,
+      "items": [
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": "auto",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "Status",
+                  "weight": "Bolder",
+                  "size": "Small"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": "stretch",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "{{StatusBadge}}",
+                  "color": "{{StatusColor}}",
+                  "weight": "Bolder",
+                  "size": "Small"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "spacing": "Small",
+      "isVisible": "{{HasPreviousVersion}}",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "⟳ Replaces version {{PreviousVersion}} — {{PreviousChangeDate}}",
+          "size": "Small",
+          "isSubtle": true,
+          "wrap": true
+        }
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "text": "Submitted by **{{SubmittedBy}}** on {{SubmittedOn}}",
+      "size": "Small",
+      "isSubtle": true,
+      "wrap": true,
+      "spacing": "Medium"
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.OpenUrl",
+      "title": "📊 View Interactive Diagram",
+      "url": "{{DiagramHtmlUrl}}",
+      "style": "positive"
+    },
+    {
+      "type": "Action.OpenUrl",
+      "title": "📄 Open .mmd Source File",
+      "url": "{{DiagramSharePointUrl}}"
+    },
+    {
+      "type": "Action.ShowCard",
+      "title": "✅ Approve / Reject",
+      "card": {
+        "type": "AdaptiveCard",
+        "body": [
+          {
+            "type": "TextBlock",
+            "text": "Review Decision",
+            "weight": "Bolder",
+            "size": "Medium"
+          },
+          {
+            "type": "TextBlock",
+            "text": "Your decision will update the diagram Status in SharePoint and notify the submitter.",
+            "size": "Small",
+            "isSubtle": true,
+            "wrap": true
+          },
+          {
+            "type": "Input.ChoiceSet",
+            "id": "approvalDecision",
+            "style": "expanded",
+            "isRequired": true,
+            "choices": [
+              {
+                "title": "✅ Approve — Publish as Approved",
+                "value": "Approve"
+              },
+              {
+                "title": "❌ Reject — Return to Draft",
+                "value": "Reject"
+              }
+            ]
+          },
+          {
+            "type": "Input.Text",
+            "id": "reviewComments",
+            "label": "Comments (required if rejecting)",
+            "placeholder": "Provide feedback for the submitter…",
+            "isMultiline": true,
+            "maxLength": 500
+          }
+        ],
+        "actions": [
+          {
+            "type": "Action.Http",
+            "title": "Submit Decision",
+            "method": "POST",
+            "url": "{{PowerAutomateWebhookUrl}}",
+            "headers": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": "{\"diagramId\": \"{{DiagramId}}\", \"diagramName\": \"{{DiagramName}}\", \"decision\": \"{{approvalDecision.value}}\", \"comments\": \"{{reviewComments.value}}\", \"reviewerEmail\": \"{{ReviewerEmail}}\", \"reviewerName\": \"{{ReviewerName}}\", \"timestamp\": \"{{utcNow()}}\"}"
+          }
+        ]
+      }
+    }
+  ],
+  "msteams": {
+    "width": "Full"
+  }
+}

@@ -1,0 +1,47 @@
+%% Chartis Changelog
+%% Owner: Data Engineering — Marcus Webb
+%% Effective Date: 2026-02-01
+%% Change Summary: Initial architecture documentation for FY2026 Microsoft Fabric data platform migration
+%% Status: Approved
+%% Process Area: Finance
+
+flowchart TD
+    subgraph SOURCES["📥 Source Systems"]
+        SAP["SAP ERP\nTransactional Data\n(Live replication)"]
+        EXCEL["Excel / CSV\nManual Uploads\n(SharePoint)"]
+        API["REST APIs\nThird-party Systems\n(Workday, Concur)"]
+    end
+
+    subgraph INGEST["⚙️ Ingestion Layer"]
+        ADF["Azure Data Factory\nOrchestrated Pipelines\n(Daily + Event-triggered)"]
+    end
+
+    subgraph LAKE["🏞️ Storage Layer"]
+        RAW["Azure Data Lake Gen2\nRaw Zone — Immutable\nParquet format"]
+        CURATED["Azure Data Lake Gen2\nCurated Zone — Validated\nDelta format"]
+    end
+
+    subgraph COMPUTE["🔄 Compute Layer"]
+        DBR["Databricks\nTransformation & Quality\n(Great Expectations)"]
+    end
+
+    subgraph SERVE["🏛️ Serving Layer"]
+        SYN["Azure Synapse\nData Warehouse\n(Star Schema)"]
+        CACHE["Analysis Services\nSemantic Model Cache"]
+    end
+
+    subgraph CONSUME["📊 Consumption Layer"]
+        PBI["Power BI\nFinance Dashboards\n(Row-level security)"]
+        CHARTIS["🤖 Chartis Agent\nAI-Powered Queries\n(Natural language)"]
+        EXCEL2["Excel\nSelf-service Analysis\n(Connected tables)"]
+    end
+
+    SAP & EXCEL & API --> ADF
+    ADF --> RAW
+    RAW --> DBR
+    DBR --> CURATED
+    CURATED --> SYN
+    SYN --> CACHE
+    CACHE --> PBI
+    CACHE --> EXCEL2
+    SYN --> CHARTIS

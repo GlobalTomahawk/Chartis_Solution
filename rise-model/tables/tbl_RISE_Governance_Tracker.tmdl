@@ -1,0 +1,136 @@
+table tbl_RISE_Governance_Tracker
+	lineageTag: 89da3e8a-7d4a-4dbb-8783-1d9b982f6120
+
+	column 'Priority Ranking Stack'
+		dataType: int64
+		formatString: 0
+		lineageTag: c43f9a6f-f7e9-444a-b1bb-7e3c4a41eacb
+		summarizeBy: sum
+		sourceColumn: Priority Ranking Stack
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 91c41444-809b-4c73-93b6-10ffa434fa40
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column UID#
+		dataType: string
+		lineageTag: c08b3ee4-2b0d-48b2-b907-689cebfec1c5
+		summarizeBy: none
+		sourceColumn: UID#
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Pain Point / Gap'
+		dataType: string
+		lineageTag: 76c39848-360e-46d9-9e40-324bddef6d4c
+		summarizeBy: none
+		sourceColumn: Pain Point / Gap
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Corp (ECS)'
+		dataType: string
+		lineageTag: 7582450d-bed3-4ee3-bc60-c50e1e2fdc5c
+		summarizeBy: none
+		sourceColumn: Corp (ECS)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fed (NS2)'
+		dataType: string
+		lineageTag: 78b2d21d-9331-4dea-949d-f6811fe395bc
+		summarizeBy: none
+		sourceColumn: Fed (NS2)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Current Status'
+		dataType: string
+		lineageTag: 58922f85-2acb-47f3-815f-9eeb4d98b6a9
+		summarizeBy: none
+		sourceColumn: Current Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column Microsoft
+		dataType: string
+		lineageTag: dbd9887c-f0d9-4ebe-8b3d-375bcac7a581
+		summarizeBy: none
+		sourceColumn: Microsoft
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SAP (DRAFT)'
+		dataType: string
+		lineageTag: ec0760bd-e1d4-418e-a8fc-d92645daaa3d
+		summarizeBy: none
+		sourceColumn: SAP (DRAFT)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ALIGNED? [YES/NO]'
+		dataType: string
+		lineageTag: 491e4de2-c22d-4248-a9e0-4e764af5e21b
+		summarizeBy: none
+		sourceColumn: ALIGNED? [YES/NO]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Alignment State'
+		dataType: string
+		lineageTag: 35fc1568-0288-4f2b-864d-1f1f4bbe0f22
+		summarizeBy: none
+		sourceColumn: Alignment State
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Target Resolution Date'
+		dataType: string
+		lineageTag: da67599a-002c-4637-a8c5-62f3022d0342
+		summarizeBy: none
+		sourceColumn: Target Resolution Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Next Step / Action'
+		dataType: string
+		lineageTag: 58fdb99f-9465-4d87-a288-fcfc7ebaf7d6
+		summarizeBy: none
+		sourceColumn: Next Step / Action
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SAP RISE'
+		dataType: string
+		lineageTag: 3e27d49b-2792-47f9-b3e3-0ab7e065f58c
+		summarizeBy: none
+		sourceColumn: SAP RISE
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'MS Federal'
+		dataType: string
+		lineageTag: 80280691-6329-4f56-9536-1fd352d900dc
+		summarizeBy: none
+		sourceColumn: MS Federal
+
+		annotation SummarizationSetBy = Automatic
+
+	partition tbl_RISE_Governance_Tracker = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(Web.Contents("https://microsoft.sharepoint.com/teams/MSFTSAPRISETeamCollab/Shared%20Documents/Documents/RISE%20Operations%20and%20Technical%20Analysis/SAP_MSFT_Alignment_Tracker.xlsx"), null, true),
+				    tbl_RISE_Governance_Tracker_Table = Source{[Item="tbl_RISE_Governance_Tracker",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(tbl_RISE_Governance_Tracker_Table,{{"Priority Ranking Stack", Int64.Type}, {"Category", type text}, {"UID#", type text}, {"Pain Point / Gap", type text}, {"Corp (ECS)", type text}, {"Fed (NS2)", type text}, {"Current Status", type text}, {"Microsoft", type text}, {"SAP (DRAFT)", type text}, {"ALIGNED? [YES/NO]", type text}, {"Alignment State", type any}, {"Target Resolution Date", type any}, {"Next Step / Action", type text}, {"SAP RISE", type text}, {"MS Federal", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

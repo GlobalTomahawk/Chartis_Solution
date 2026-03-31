@@ -1,0 +1,33 @@
+%% Chartis Changelog
+%% Owner: Finance Operations — Sarah Chen
+%% Effective Date: 2026-01-15
+%% Change Summary: Added 3-way match validation step per Q4 2025 audit recommendation (Audit Ref: FIN-2025-047)
+%% Status: Approved
+%% Process Area: Finance
+
+flowchart LR
+    PR["📋 Purchase\nRequisition\n(Requestor)"]
+    MGR{"Manager\nApproval\nRequired?"}
+    PO["📄 Purchase Order\n(ME21N)\nProcurement"]
+    VEND["🏭 Vendor\nAcknowledgement"]
+    GR["📦 Goods Receipt\n(MIGO)\nWarehouse"]
+    IV["🧾 Vendor Invoice\n(MIRO)\nAccounts Payable"]
+    TM{"3-Way Match\nValidation\nSAP MM-IV"}
+    BLOCK["⚠️ Blocked\nfor Review\n(AP Analyst)"]
+    POST["✅ FI Posting\nClearing Account"]
+    PAY["💳 Payment Run\nF110 — Treasury"]
+    ARCH["🗄️ Archive\n& Period Close"]
+
+    PR -->|"Submitted"| MGR
+    MGR -->|"≤ $5,000\nAuto-Approved"| PO
+    MGR -->|"> $5,000\nRequired"| PO
+    PO -->|"PO Issued"| VEND
+    VEND -->|"Delivery\nConfirmed"| GR
+    GR -->|"GR Posted"| TM
+    IV -->|"Invoice\nReceived"| TM
+    PO -->|"PO Reference"| TM
+    TM -->|"✅ Full Match"| POST
+    TM -->|"❌ Discrepancy\n> Tolerance"| BLOCK
+    BLOCK -->|"Resolved"| TM
+    POST -->|"Cleared"| PAY
+    PAY -->|"Payment\nPosted"| ARCH

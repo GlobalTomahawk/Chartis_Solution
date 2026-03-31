@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Chartis · Diagram Renderer</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.0/mermaid.min.js"></script>
+
+<!--
+  ═══════════════════════════════════════════════════════════════════
+  CHARTIS DIAGRAM RENDERER v2.0
+  Microsoft Fluent / Azure Portal Theme
+  ═══════════════════════════════════════════════════════════════════
+
+  HOW TO USE:
+  1. Copy this file into your repo as the HTML wrapper for any diagram
+  2. Paste your Mermaid DSL into the <div class="mermaid"> block
+  3. Update the header metadata (title, type, author, description)
+  4. Open in browser — renders with Chartis Fluent styling
+
+  ADDING MULTIPLE DIAGRAMS:
+  Duplicate the <section class="diagram-section"> block for each diagram.
+
+  DESIGN TOKENS (below :root) are the single source of truth.
+  To update brand colors, change :root only — everything else follows.
+  ═══════════════════════════════════════════════════════════════════
+-->
+
+<style>
+/* ── CHARTIS FLUENT DESIGN TOKENS ──────────────────────────────
+   Canonical values. Copy this :root block into any HTML file.
+   ──────────────────────────────────────────────────────────── */
+:root {
+  /* ── Page Backgrounds ── */
+  --bg-page:        #ffffff;   /* Main canvas — pure white  */
+  --bg-surface:     #f3f2f1;   /* Panels, sections — Fluent Grey 20 */
+  --bg-card:        #edebe9;   /* Cards, raised areas — Fluent Grey 30 */
+  --bg-hover:       #e1dfdd;   /* Hover state — Fluent Grey 40 */
+
+  /* ── Borders ── */
+  --border-light:   #e1dfdd;   /* Subtle dividers */
+  --border-default: #c8c6c4;   /* Default borders — Fluent Grey 50 */
+  --border-strong:  #8a8886;   /* Emphasis borders */
+
+  /* ── Text ── */
+  --text-primary:   #201f1e;   /* Fluent Black — headings, body */
+  --text-secondary: #323130;   /* Fluent Grey 160 — sub-text */
+  --text-muted:     #605e5c;   /* Fluent Grey 130 — metadata */
+  --text-disabled:  #a19f9d;   /* Fluent Grey 90 — disabled */
+  --text-link:      #0078d4;   /* Fluent Blue — links, accents */
+
+  /* ── Fluent Semantic Colors ── */
+  /* success — Fluent Green */
+  --c-success:      #107c10;
+  --c-success-bg:   #dff6dd;
+  --c-success-text: #054b16;
+
+  /* warning — Fluent Yellow */
+  --c-warning:      #c19c00;
+  --c-warning-bg:   #fff4ce;
+  --c-warning-text: #7a5c00;
+
+  /* danger — Fluent Red */
+  --c-danger:       #d13438;
+  --c-danger-bg:    #fde7e9;
+  --c-danger-text:  #a4262c;
+
+  /* priority — Fluent Purple */
+  --c-priority:     #7160e8;
+  --c-priority-bg:  #f0ebff;
+  --c-priority-text:#4f3d9e;
+
+  /* info — Fluent Blue */
+  --c-info:         #0078d4;
+  --c-info-bg:      #deecf9;
+  --c-info-text:    #004578;
+
+  /* neutral — Fluent Grey */
+  --c-neutral:      #8a8886;
+  --c-neutral-bg:   #f3f2f1;
+  --c-neutral-text: #323130;
+
+  /* terminal — Fluent Warm Grey */
+  --c-terminal:     #a19f9d;
+  --c-terminal-bg:  #edebe9;
+  --c-terminal-text:#605e5c;
+
+  /* ── Typography ── */
+  --font-primary:   'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:      'Cascadia Code', 'Consolas', 'Courier New', monospace;
+
+  /* ── Shape ── */
+  --radius-sm:  2px;
+  --radius-md:  4px;
+  --radius-lg:  8px;
+
+  /* ── Shadows (Fluent elevation) ── */
+  --shadow-2:   0 1px 2px rgba(0,0,0,0.12), 0 0 2px rgba(0,0,0,0.08);
+  --shadow-4:   0 2px 4px rgba(0,0,0,0.14), 0 0 2px rgba(0,0,0,0.10);
+  --shadow-8:   0 4px 8px rgba(0,0,0,0.14), 0 0 2px rgba(0,0,0,0.10);
+  --shadow-16:  0 8px 16px rgba(0,0,0,0.14), 0 0 2px rgba(0,0,0,0.10);
+}
+
+/* ── RESET ───────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-primary);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  line-height: 1.5;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── PAGE HEADER ─────────────────────────────────────────────── */
+.page-header {
+  background: var(--bg-page);
+  border-bottom: 1px solid var(--border-light);
+  padding: 28px 48px 24px;
+  box-shadow: var(--shadow-2);
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.header-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.header-breadcrumb .crumb-active { color: var(--text-primary); font-weight: 500; }
+.header-breadcrumb .sep { color: var(--border-default); }
+
+.header-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--c-info-bg);
+  color: var(--c-info-text);
+  border: 1px solid var(--c-info);
+  border-radius: var(--radius-md);
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+  margin-bottom: 4px;
+}
+
+.page-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  max-width: 640px;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+/* ── METADATA STRIP ──────────────────────────────────────────── */
+.meta-strip {
+  display: flex;
+  gap: 0;
+  border-top: 1px solid var(--border-light);
+  padding-top: 16px;
+  flex-wrap: wrap;
+  gap: 28px;
+}
+
+.meta-item { }
+.meta-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+.meta-value {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.meta-value strong { color: var(--text-primary); font-weight: 600; }
+
+/* ── NAV TABS ────────────────────────────────────────────────── */
+.section-tabs {
+  background: var(--bg-page);
+  border-bottom: 1px solid var(--border-light);
+  padding: 0 48px;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+}
+
+.tab {
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-muted);
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-primary);
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+
+.tab:hover { color: var(--text-primary); }
+
+.tab.active {
+  color: var(--c-info);
+  border-bottom-color: var(--c-info);
+  font-weight: 500;
+}
+
+/* ── NOTATION BAR ────────────────────────────────────────────── */
+.notation-bar {
+  background: var(--bg-page);
+  border-bottom: 1px solid var(--border-light);
+  padding: 8px 48px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.notation-heading {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.notation-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--border-default);
+  flex-shrink: 0;
+}
+
+.notation-items {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.n-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.n-swatch {
+  width: 12px; height: 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid;
+  flex-shrink: 0;
+}
+
+.n-swatch.success  { background: var(--c-success-bg);   border-color: var(--c-success);   }
+.n-swatch.warning  { background: var(--c-warning-bg);   border-color: var(--c-warning);   }
+.n-swatch.danger   { background: var(--c-danger-bg);    border-color: var(--c-danger);    }
+.n-swatch.priority { background: var(--c-priority-bg);  border-color: var(--c-priority);  }
+.n-swatch.info     { background: var(--c-info-bg);      border-color: var(--c-info);      }
+.n-swatch.neutral  { background: var(--c-neutral-bg);   border-color: var(--c-neutral);   }
+.n-swatch.terminal { background: var(--c-terminal-bg);  border-color: var(--c-terminal);  }
+
+/* ── MAIN CONTENT ────────────────────────────────────────────── */
+.content-area {
+  padding: 24px 48px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* ── DIAGRAM SECTION ─────────────────────────────────────────── */
+.diagram-section {
+  background: var(--bg-page);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-2);
+}
+
+.section-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.section-header-left { flex: 1; }
+
+.section-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-info);
+  margin-bottom: 4px;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 3px;
+}
+
+.section-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.section-meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 12px;
+  border: 1px solid;
+  white-space: nowrap;
+}
+
+.chip.info     { background: var(--c-info-bg);     color: var(--c-info-text);     border-color: var(--c-info);     }
+.chip.success  { background: var(--c-success-bg);  color: var(--c-success-text);  border-color: var(--c-success);  }
+.chip.warning  { background: var(--c-warning-bg);  color: var(--c-warning-text);  border-color: var(--c-warning);  }
+.chip.danger   { background: var(--c-danger-bg);   color: var(--c-danger-text);   border-color: var(--c-danger);   }
+.chip.priority { background: var(--c-priority-bg); color: var(--c-priority-text); border-color: var(--c-priority); }
+.chip.neutral  { background: var(--c-neutral-bg);  color: var(--text-secondary);  border-color: var(--border-default); }
+
+/* ── DIAGRAM RENDER AREA ─────────────────────────────────────── */
+.diagram-frame {
+  background: var(--bg-page);
+  padding: 32px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.mermaid {
+  display: flex;
+  justify-content: center;
+  min-height: 80px;
+}
+
+/* ── SOURCE CODE TOGGLE ──────────────────────────────────────── */
+.source-panel {
+  padding: 12px 24px;
+  background: var(--bg-surface);
+}
+
+.source-toggle {
+  background: var(--bg-page);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-family: var(--font-primary);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.source-toggle:hover {
+  color: var(--c-info);
+  border-color: var(--c-info);
+  background: var(--c-info-bg);
+}
+
+.source-code {
+  display: none;
+  margin-top: 10px;
+  background: var(--bg-page);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.source-code.open { display: block; }
+
+.source-code pre {
+  padding: 18px 22px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--text-secondary);
+  white-space: pre;
+}
+
+.src-comment   { color: var(--text-disabled); }
+.src-keyword   { color: var(--c-info); font-weight: 500; }
+.src-condition { color: var(--c-success); }
+.src-class     { color: var(--c-priority); }
+
+/* ── STANDARDS REFERENCE SECTION ────────────────────────────── */
+.standards-section {
+  background: var(--bg-page);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-2);
+}
+
+.standards-body { padding: 24px; }
+
+/* ── CLASS DEF PANEL ─────────────────────────────────────────── */
+.classdef-panel {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.classdef-panel-header {
+  background: var(--bg-surface);
+  padding: 10px 18px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.classdef-row {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--border-light);
+  background: var(--bg-page);
+  transition: background 0.1s;
+}
+
+.classdef-row:last-child { border-bottom: none; }
+.classdef-row:hover { background: var(--bg-surface); }
+
+.cd-accent {
+  width: 4px;
+  flex-shrink: 0;
+}
+
+.cd-accent.success  { background: var(--c-success);  }
+.cd-accent.warning  { background: var(--c-warning);  }
+.cd-accent.danger   { background: var(--c-danger);   }
+.cd-accent.priority { background: var(--c-priority); }
+.cd-accent.info     { background: var(--c-info);     }
+.cd-accent.neutral  { background: var(--c-neutral);  }
+.cd-accent.terminal { background: var(--c-terminal); }
+
+.cd-content {
+  padding: 11px 18px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.cd-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 12px;
+  border: 1.5px solid;
+  min-width: 88px;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cd-pill.success  { background: var(--c-success-bg);  color: var(--c-success-text);  border-color: var(--c-success);  }
+.cd-pill.warning  { background: var(--c-warning-bg);  color: var(--c-warning-text);  border-color: var(--c-warning);  }
+.cd-pill.danger   { background: var(--c-danger-bg);   color: var(--c-danger-text);   border-color: var(--c-danger);   }
+.cd-pill.priority { background: var(--c-priority-bg); color: var(--c-priority-text); border-color: var(--c-priority); }
+.cd-pill.info     { background: var(--c-info-bg);     color: var(--c-info-text);     border-color: var(--c-info);     }
+.cd-pill.neutral  { background: var(--c-neutral-bg);  color: var(--text-secondary);  border-color: var(--border-default); }
+.cd-pill.terminal { background: var(--c-terminal-bg); color: var(--c-terminal-text); border-color: var(--c-terminal); }
+
+.cd-rule {
+  font-size: 12px;
+  color: var(--text-secondary);
+  flex: 1;
+  min-width: 160px;
+}
+
+.cd-code-block {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 3px 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ── STANDARDS GRID ──────────────────────────────────────────── */
+.standards-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.std-card {
+  background: var(--bg-page);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+}
+
+.std-card-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--c-info);
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.std-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.std-list li {
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding-left: 14px;
+  position: relative;
+  line-height: 1.5;
+}
+
+.std-list li::before {
+  content: '›';
+  position: absolute;
+  left: 0;
+  color: var(--text-muted);
+}
+
+.std-list li code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 1px 5px;
+  color: var(--c-info);
+}
+
+/* ── TOKEN TABLE ─────────────────────────────────────────────── */
+.token-table-wrap {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.token-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.token-table th {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 10px 16px;
+  text-align: left;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-default);
+  font-family: var(--font-primary);
+}
+
+.token-table td {
+  padding: 9px 16px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-light);
+  font-family: var(--font-mono);
+  vertical-align: middle;
+}
+
+.token-table tr:last-child td { border-bottom: none; }
+.token-table tr:hover td { background: var(--bg-surface); }
+
+.t-name  { color: var(--c-info) !important; font-weight: 500; }
+.t-value { color: var(--text-primary) !important; }
+
+.color-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chip-box {
+  display: inline-block;
+  width: 14px; height: 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+/* ── FOOTER ──────────────────────────────────────────────────── */
+.page-footer {
+  background: var(--bg-page);
+  border-top: 1px solid var(--border-light);
+  padding: 12px 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.footer-brand { font-weight: 600; color: var(--text-secondary); }
+.footer-brand span { color: var(--c-info); }
+
+@media (max-width: 860px) {
+  .page-header, .content-area, .notation-bar, .section-tabs, .page-footer { padding-left: 20px; padding-right: 20px; }
+  .standards-grid { grid-template-columns: 1fr; }
+  .cd-code-block { display: none; }
+  .header-top { flex-direction: column; align-items: flex-start; gap: 10px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE HEADER — update per document
+     ════════════════════════════════════════════════════════════ -->
+<header class="page-header">
+  <div class="header-top">
+    <div class="header-breadcrumb">
+      <span>Chartis</span>
+      <span class="sep">›</span>
+      <span>Engineering Design</span>
+      <span class="sep">›</span>
+      <span class="crumb-active">Diagram Renderer</span>
+    </div>
+    <span class="header-badge">📐 Design Spec</span>
+  </div>
+
+  <!-- UPDATE: title and subtitle per document -->
+  <h1 class="page-title">Your Diagram Title Here</h1>
+  <p class="page-subtitle">
+    Brief description of what this document covers. Drop any Chartis-standard
+    Mermaid diagram into the sections below — each renders with Fluent Design styling.
+  </p>
+
+  <!-- UPDATE: metadata per document -->
+  <div class="meta-strip">
+    <div class="meta-item">
+      <div class="meta-label">Diagram Type</div>
+      <div class="meta-value"><strong>stateDiagram-v2</strong></div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-label">Author</div>
+      <div class="meta-value">Your Name</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-label">Date</div>
+      <div class="meta-value">2025-01-15</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-label">Version</div>
+      <div class="meta-value">v1.0</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-label">Status</div>
+      <div class="meta-value"><strong>Draft</strong></div>
+    </div>
+  </div>
+</header>
+
+<!-- NOTATION KEY -->
+<div class="notation-bar">
+  <span class="notation-heading">Node Classes</span>
+  <div class="notation-sep"></div>
+  <div class="notation-items">
+    <span class="n-item"><span class="n-swatch success"></span> success</span>
+    <span class="n-item"><span class="n-swatch warning"></span> warning</span>
+    <span class="n-item"><span class="n-swatch danger"></span> danger</span>
+    <span class="n-item"><span class="n-swatch priority"></span> priority</span>
+    <span class="n-item"><span class="n-swatch info"></span> info</span>
+    <span class="n-item"><span class="n-swatch neutral"></span> neutral</span>
+    <span class="n-item"><span class="n-swatch terminal"></span> terminal</span>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="section-tabs">
+  <button class="tab active">Diagrams</button>
+  <button class="tab">Standards Reference</button>
+  <button class="tab">Design Tokens</button>
+</div>
+
+<div class="content-area">
+
+  <!-- ════════════════════════════════════════════════════════
+       DIAGRAM SECTION — DUPLICATE THIS BLOCK FOR EACH DIAGRAM
+       ════════════════════════════════════════════════════════ -->
+  <div class="diagram-section">
+    <div class="section-header">
+      <div class="section-header-left">
+        <!-- UPDATE per diagram -->
+        <div class="section-eyebrow">stateDiagram-v2 · Phase 1</div>
+        <div class="section-title">Startup &amp; Readiness State Machine</div>
+        <div class="section-desc">Boot sequence from power-on through idle standby, including battery management sub-machine.</div>
+      </div>
+      <div class="section-meta">
+        <span class="chip info">State Machine</span>
+        <span class="chip success">v1.0</span>
+      </div>
+    </div>
+
+    <div class="diagram-frame">
+      <!-- ══════════════════════════════════════════════════
+           PASTE YOUR MERMAID DSL HERE
+           Keep class="mermaid" — replace everything inside.
+           ══════════════════════════════════════════════════ -->
+      <div class="mermaid">
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "primaryColor":        "#deecf9",
+    "primaryTextColor":    "#201f1e",
+    "primaryBorderColor":  "#0078d4",
+    "lineColor":           "#8a8886",
+    "secondaryColor":      "#f3f2f1",
+    "tertiaryColor":       "#edebe9",
+    "background":          "#ffffff",
+    "mainBkg":             "#deecf9",
+    "nodeBorder":          "#0078d4",
+    "clusterBkg":          "#f3f2f1",
+    "clusterBorder":       "#c8c6c4",
+    "titleColor":          "#201f1e",
+    "edgeLabelBackground": "#ffffff",
+    "transitionColor":     "#8a8886",
+    "fontFamily":          "Segoe UI, system-ui, sans-serif",
+    "fontSize":            "13px"
+  }
+}}%%
+stateDiagram-v2
+  %% ENTRY
+  [*] --> Initialize
+
+  Initialize    --> SelfTest       : [ hardware checks complete ]
+  SelfTest      --> Idle           : [ all systems nominal ]
+  SelfTest      --> OutOfService   : [ critical fault detected ]
+  Idle          --> LowBatteryDock : [ battery level <= 20% ]
+  LowBatteryDock --> Idle          : [ battery charged > threshold ]
+  Idle          --> ReceiveTask    : [ delivery request received ]
+  ReceiveTask   --> [*]            : [ mission dispatched ] %% EXIT: normal
+  OutOfService  --> [*]            : [ robot offline ]      %% EXIT: error
+      </div>
+    </div>
+
+    <div class="source-panel">
+      <button class="source-toggle" onclick="toggleSource(this)">▷ View Mermaid Source</button>
+      <div class="source-code">
+<pre><span class="src-comment">%% ─────────────────────────────────────────────────────────────
+%% CHARTIS DIAGRAM
+%% Title:       Startup & Readiness State Machine
+%% Type:        stateDiagram-v2
+%% Author:      Your Name · 2025-01-15 · v1.0
+%% ─────────────────────────────────────────────────────────────</span>
+
+<span class="src-comment">%%{init: { "theme": "base", "themeVariables": { ... } }}%%</span>
+
+stateDiagram-v2
+  <span class="src-comment">%% ENTRY</span>
+  [*] --> Initialize
+
+  Initialize     --> SelfTest        : <span class="src-condition">[ hardware checks complete ]</span>
+  SelfTest       --> Idle            : <span class="src-condition">[ all systems nominal ]</span>
+  SelfTest       --> OutOfService    : <span class="src-condition">[ critical fault detected ]</span>
+  Idle           --> LowBatteryDock  : <span class="src-condition">[ battery level &lt;= 20% ]</span>
+  LowBatteryDock --> Idle            : <span class="src-condition">[ battery charged &gt; threshold ]</span>
+  Idle           --> ReceiveTask     : <span class="src-condition">[ delivery request received ]</span>
+  ReceiveTask    --> [*]             : <span class="src-condition">[ mission dispatched ]</span>  <span class="src-comment">%% EXIT: normal</span>
+  OutOfService   --> [*]             : <span class="src-condition">[ robot offline ]</span>       <span class="src-comment">%% EXIT: error</span></pre>
+      </div>
+    </div>
+  </div>
+  <!-- END DIAGRAM SECTION -->
+
+
+  <!-- ════════════════════════════════════════════════════════
+       STANDARDS REFERENCE — always-on panel
+       ════════════════════════════════════════════════════════ -->
+  <div class="standards-section">
+    <div class="section-header">
+      <div class="section-header-left">
+        <div class="section-eyebrow">Chartis Standards · v2.0</div>
+        <div class="section-title">Design Tokens &amp; Component Rules</div>
+        <div class="section-desc">Canonical Fluent Design reference for node classes, edge labels, naming conventions, and theme config.</div>
+      </div>
+    </div>
+
+    <div class="standards-body">
+
+      <!-- classDef Reference -->
+      <div class="classdef-panel">
+        <div class="classdef-panel-header">Node Semantic Classes — Paste this classDef block into every diagram</div>
+
+        <div class="classdef-row">
+          <div class="cd-accent success"></div>
+          <div class="cd-content">
+            <span class="cd-pill success">::: success</span>
+            <span class="cd-rule">Normal path · confirmed states · happy path outcomes</span>
+            <code class="cd-code-block">fill:#dff6dd · stroke:#107c10</code>
+          </div>
+        </div>
+        <div class="classdef-row">
+          <div class="cd-accent warning"></div>
+          <div class="cd-content">
+            <span class="cd-pill warning">::: warning</span>
+            <span class="cd-rule">Waiting · degraded · retrying · low-resource states</span>
+            <code class="cd-code-block">fill:#fff4ce · stroke:#c19c00</code>
+          </div>
+        </div>
+        <div class="classdef-row">
+          <div class="cd-accent danger"></div>
+          <div class="cd-content">
+            <span class="cd-pill danger">::: danger</span>
+            <span class="cd-rule">Errors · aborts · faults · rejected states · final failures</span>
+            <code class="cd-code-block">fill:#fde7e9 · stroke:#d13438</code>
+          </div>
+        </div>
+        <div class="classdef-row">
+          <div class="cd-accent priority"></div>
+          <div class="cd-content">
+            <span class="cd-pill priority">::: priority</span>
+            <span class="cd-rule">Escalations · STAT · urgent overrides · priority paths</span>
+            <code class="cd-code-block">fill:#f0ebff · stroke:#7160e8</code>
+          </div>
+        </div>
+        <div class="classdef-row">
+          <div class="cd-accent info"></div>
+          <div class="cd-content">
+            <span class="cd-pill info">::: info</span>
+            <span class="cd-rule">Entry points · intake nodes · neutral processing steps</span>
+            <code class="cd-code-block">fill:#deecf9 · stroke:#0078d4</code>
+          </div>
+        </div>
+        <div class="classdef-row">
+          <div class="cd-accent neutral"></div>
+          <div class="cd-content">
+            <span class="cd-pill neutral">::: neutral</span>
+            <span class="cd-rule">Default steps with no special semantic meaning</span>
+            <code class="cd-code-block">fill:#f3f2f1 · stroke:#8a8886</code>
+          </div>
+        </div>
+        <div class="classdef-row">
+          <div class="cd-accent terminal"></div>
+          <div class="cd-content">
+            <span class="cd-pill terminal">::: terminal</span>
+            <span class="cd-rule">End states · system offline · final terminal nodes</span>
+            <code class="cd-code-block">fill:#edebe9 · stroke:#a19f9d</code>
+          </div>
+        </div>
+      </div>
+
+      <!-- Standards Cards -->
+      <div class="standards-grid">
+        <div class="std-card">
+          <div class="std-card-title">Naming Conventions</div>
+          <ul class="std-list">
+            <li>Node IDs: <code>PascalCase</code> only — no hyphens or spaces</li>
+            <li>State labels: <code>STATE: Name</code></li>
+            <li>Process steps: <code>STEP: Name</code></li>
+            <li>Decisions: <code>DECISION: Name</code></li>
+            <li>Systems: <code>SYS: Name</code> · External: <code>EXT: Name</code></li>
+            <li>Phase subgraphs: <code>PHASE N · Title</code></li>
+            <li>Swim lanes: <code>ACTOR: Name</code></li>
+          </ul>
+        </div>
+        <div class="std-card">
+          <div class="std-card-title">Edge Label Rules</div>
+          <ul class="std-list">
+            <li>Always use brackets: <code>-- [ condition ] --&gt;</code></li>
+            <li>Boolean: <code>[ valid = true ]</code> / <code>[ valid = false ]</code></li>
+            <li>Events: <code>[ event: name ]</code></li>
+            <li>Timeout: <code>[ timeout: 30s ]</code></li>
+            <li>Always-fire: <code>[ always ]</code></li>
+            <li>Error path: <code>[ error: description ]</code></li>
+            <li>Never leave a decision fork unlabeled</li>
+          </ul>
+        </div>
+        <div class="std-card">
+          <div class="std-card-title">Annotation Rules</div>
+          <ul class="std-list">
+            <li>Entry state: <code>%% ENTRY</code></li>
+            <li>Normal exit: <code>%% EXIT: normal</code></li>
+            <li>Error exit: <code>%% EXIT: error</code></li>
+            <li>Loops: <code>%% LOOP: description</code></li>
+            <li>Cross-refs: <code>%% REF: filename.mmd</code></li>
+            <li>Open issues: <code>%% TODO: note</code></li>
+            <li>All error paths must use <code>:::danger</code> class</li>
+          </ul>
+        </div>
+        <div class="std-card">
+          <div class="std-card-title">File Naming</div>
+          <ul class="std-list">
+            <li>State machine: <code>[system]-state-v1.mmd</code></li>
+            <li>Process flow: <code>[process]-flow-v1.mmd</code></li>
+            <li>Sequence: <code>[name]-seq-v1.mmd</code></li>
+            <li>Architecture: <code>[system]-arch-v1.mmd</code></li>
+            <li>Swimlane: <code>[process]-swimlane-v1.mmd</code></li>
+            <li>HTML render: <code>[name]-rendered-v1.html</code></li>
+            <li>Increment version on breaking changes</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Token Table -->
+      <div class="token-table-wrap">
+        <table class="token-table">
+          <thead>
+            <tr>
+              <th>CSS Token</th>
+              <th>Value</th>
+              <th>Fluent Name</th>
+              <th>Swatch</th>
+              <th>Used For</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="t-name">--c-success</td>     <td class="t-value">#107c10</td><td>Fluent Green</td>          <td><div class="chip-box" style="background:#107c10;border-color:#107c10;"></div></td><td>Success stroke &amp; text</td></tr>
+            <tr><td class="t-name">--c-success-bg</td>  <td class="t-value">#dff6dd</td><td>Fluent Green Light</td>    <td><div class="chip-box" style="background:#dff6dd;"></div></td><td>Success node fill</td></tr>
+            <tr><td class="t-name">--c-warning</td>     <td class="t-value">#c19c00</td><td>Fluent Yellow</td>         <td><div class="chip-box" style="background:#c19c00;border-color:#c19c00;"></div></td><td>Warning stroke &amp; text</td></tr>
+            <tr><td class="t-name">--c-warning-bg</td>  <td class="t-value">#fff4ce</td><td>Fluent Yellow Light</td>   <td><div class="chip-box" style="background:#fff4ce;"></div></td><td>Warning node fill</td></tr>
+            <tr><td class="t-name">--c-danger</td>      <td class="t-value">#d13438</td><td>Fluent Red</td>            <td><div class="chip-box" style="background:#d13438;border-color:#d13438;"></div></td><td>Danger stroke &amp; text</td></tr>
+            <tr><td class="t-name">--c-danger-bg</td>   <td class="t-value">#fde7e9</td><td>Fluent Red Light</td>      <td><div class="chip-box" style="background:#fde7e9;"></div></td><td>Danger node fill</td></tr>
+            <tr><td class="t-name">--c-priority</td>    <td class="t-value">#7160e8</td><td>Fluent Purple</td>         <td><div class="chip-box" style="background:#7160e8;border-color:#7160e8;"></div></td><td>Priority stroke &amp; text</td></tr>
+            <tr><td class="t-name">--c-priority-bg</td> <td class="t-value">#f0ebff</td><td>Fluent Purple Light</td>   <td><div class="chip-box" style="background:#f0ebff;"></div></td><td>Priority node fill</td></tr>
+            <tr><td class="t-name">--c-info</td>        <td class="t-value">#0078d4</td><td>Fluent Blue</td>           <td><div class="chip-box" style="background:#0078d4;border-color:#0078d4;"></div></td><td>Info stroke, links, accents</td></tr>
+            <tr><td class="t-name">--c-info-bg</td>     <td class="t-value">#deecf9</td><td>Fluent Blue Light</td>     <td><div class="chip-box" style="background:#deecf9;"></div></td><td>Info node fill, page accents</td></tr>
+            <tr><td class="t-name">--bg-page</td>       <td class="t-value">#ffffff</td><td>White</td>                 <td><div class="chip-box" style="background:#ffffff;"></div></td><td>Canvas / diagram background</td></tr>
+            <tr><td class="t-name">--bg-surface</td>    <td class="t-value">#f3f2f1</td><td>Fluent Grey 20</td>        <td><div class="chip-box" style="background:#f3f2f1;"></div></td><td>Panels, clusters, page bg</td></tr>
+            <tr><td class="t-name">--bg-card</td>       <td class="t-value">#edebe9</td><td>Fluent Grey 30</td>        <td><div class="chip-box" style="background:#edebe9;"></div></td><td>Cards, raised surfaces</td></tr>
+            <tr><td class="t-name">--text-primary</td>  <td class="t-value">#201f1e</td><td>Fluent Black</td>          <td><div class="chip-box" style="background:#201f1e;"></div></td><td>Headings, primary body text</td></tr>
+            <tr><td class="t-name">--text-muted</td>    <td class="t-value">#605e5c</td><td>Fluent Grey 130</td>       <td><div class="chip-box" style="background:#605e5c;"></div></td><td>Labels, metadata, captions</td></tr>
+            <tr><td class="t-name">--border-default</td><td class="t-value">#c8c6c4</td><td>Fluent Grey 50</td>        <td><div class="chip-box" style="background:#c8c6c4;"></div></td><td>Default component borders</td></tr>
+            <tr><td class="t-name">--font-primary</td>  <td class="t-value">Segoe UI</td><td>Fluent Font</td>          <td>—</td><td>All diagram and UI text</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /content-area -->
+
+<footer class="page-footer">
+  <span class="footer-brand">Chartis <span>·</span> Engineering Design</span>
+  <span>Diagram Standards System · v2.0 · Fluent Design</span>
+  <span>chartis-theme.html</span>
+</footer>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    securityLevel: 'loose',
+    themeVariables: {
+      primaryColor:        '#deecf9',
+      primaryTextColor:    '#201f1e',
+      primaryBorderColor:  '#0078d4',
+      lineColor:           '#8a8886',
+      secondaryColor:      '#f3f2f1',
+      tertiaryColor:       '#edebe9',
+      background:          '#ffffff',
+      mainBkg:             '#deecf9',
+      nodeBorder:          '#0078d4',
+      clusterBkg:          '#f3f2f1',
+      clusterBorder:       '#c8c6c4',
+      titleColor:          '#201f1e',
+      edgeLabelBackground: '#ffffff',
+      transitionColor:     '#8a8886',
+      fontFamily:          'Segoe UI, system-ui, sans-serif',
+      fontSize:            '13px'
+    }
+  });
+
+  function toggleSource(btn) {
+    const panel = btn.nextElementSibling;
+    const open = panel.classList.toggle('open');
+    btn.textContent = open ? '▽ Hide Mermaid Source' : '▷ View Mermaid Source';
+  }
+
+  // Tab switching (visual only — extend for full tab behavior)
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

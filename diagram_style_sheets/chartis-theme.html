@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Chartis · Diagram Renderer</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.0/mermaid.min.js"></script>
+
+<!--
+  ═══════════════════════════════════════════════════════════════════
+  CHARTIS DIAGRAM RENDERER — chartis-theme.html
+  ═══════════════════════════════════════════════════════════════════
+
+  HOW TO USE:
+  1. Copy this file into your repo as the HTML wrapper for any diagram
+  2. Paste your Mermaid DSL into the <div class="mermaid"> block
+  3. Update the header metadata (title, type, author, description)
+  4. Open in browser — renders with full Chartis styling
+
+  ADDING MULTIPLE DIAGRAMS:
+  - Duplicate the <section class="diagram-section"> block
+  - Each section gets its own <div class="mermaid"> block
+  - Update the section header for each diagram
+
+  THE CSS DESIGN TOKENS (below) are the single source of truth for
+  Chartis visual standards. If brand colors change, update :root only.
+  ═══════════════════════════════════════════════════════════════════
+-->
+
+<style>
+/* ── CHARTIS DESIGN TOKENS ─────────────────────────────────────
+   These are the canonical values. Reference them everywhere.
+   Copy this :root block into any HTML file to apply Chartis theme.
+   ──────────────────────────────────────────────────────────── */
+:root {
+  /* Backgrounds */
+  --bg-base:        #0d1825;   /* Page canvas */
+  --bg-surface:     #111f2e;   /* Panels, sections */
+  --bg-card:        #152334;   /* Cards, node fills */
+  --bg-raised:      #1a2b3d;   /* Hover, active, clusters */
+  --bg-table-alt:   #0b1420;   /* Alternating table rows */
+
+  /* Borders */
+  --border-subtle:  rgba(255,255,255,0.06);
+  --border-mid:     rgba(255,255,255,0.11);
+  --border-strong:  rgba(255,255,255,0.18);
+
+  /* Text */
+  --text-primary:   #e8eef4;
+  --text-secondary: #8ba3be;
+  --text-muted:     #4a6680;
+  --text-code:      #a8d4f0;
+
+  /* Semantic State Colors — MATCH THESE IN classDef */
+  --c-success:      #2dd4a0;   /* success  fill: #1a3d2e */
+  --c-success-bg:   #1a3d2e;
+  --c-warning:      #f59e0b;   /* warning  fill: #3d2e0a */
+  --c-warning-bg:   #3d2e0a;
+  --c-danger:       #ef4444;   /* danger   fill: #3d0f0f */
+  --c-danger-bg:    #3d0f0f;
+  --c-priority:     #a78bfa;   /* priority fill: #2a1f3d */
+  --c-priority-bg:  #2a1f3d;
+  --c-info:         #38bdf8;   /* info     fill: #0f2233 */
+  --c-info-bg:      #0f2233;
+  --c-neutral:      #4a6680;   /* neutral  fill: #1a2b3d */
+  --c-neutral-bg:   #1a2b3d;
+  --c-terminal:     #64748b;   /* terminal fill: #0d1825 */
+  --c-terminal-bg:  #0d1825;
+
+  /* Typography */
+  --font-display:   'Syne', sans-serif;
+  --font-mono:      'Fira Code', monospace;
+
+  /* Spacing */
+  --radius-sm:  4px;
+  --radius-md:  8px;
+  --radius-lg:  14px;
+
+  /* Shadows */
+  --shadow-card: 0 2px 16px rgba(0,0,0,0.5);
+  --shadow-deep: 0 8px 40px rgba(0,0,0,0.7);
+}
+
+/* ── RESET ───────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-mono);
+  background: var(--bg-base);
+  color: var(--text-primary);
+  line-height: 1.6;
+  font-size: 13px;
+}
+
+/* ── PAGE HEADER ─────────────────────────────────────────────── */
+.page-header {
+  background: linear-gradient(160deg, #0a1520 0%, #0f2030 60%, #0a1520 100%);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 44px 52px 36px;
+  position: relative;
+  overflow: hidden;
+}
+
+.page-header::after {
+  content: '';
+  position: absolute;
+  top: -80px; right: -80px;
+  width: 360px; height: 360px;
+  background: radial-gradient(circle, rgba(56,189,248,0.05) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.header-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c-info);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--c-info);
+  box-shadow: 0 0 6px var(--c-info);
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.page-title .accent { color: var(--c-info); }
+
+.page-subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  max-width: 600px;
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+/* ── METADATA STRIP ──────────────────────────────────────────── */
+.meta-strip {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 8px;
+}
+
+.meta-item { }
+.meta-label {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 3px;
+}
+.meta-value {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.meta-value strong { color: var(--text-primary); }
+
+/* ── NOTATION KEY ────────────────────────────────────────────── */
+.notation-bar {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 11px 52px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.notation-heading {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.notation-items {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.n-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.n-swatch {
+  width: 10px; height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  border: 1px solid;
+}
+
+.n-swatch.success  { background: var(--c-success-bg);  border-color: var(--c-success);  }
+.n-swatch.warning  { background: var(--c-warning-bg);  border-color: var(--c-warning);  }
+.n-swatch.danger   { background: var(--c-danger-bg);   border-color: var(--c-danger);   }
+.n-swatch.priority { background: var(--c-priority-bg); border-color: var(--c-priority); }
+.n-swatch.info     { background: var(--c-info-bg);     border-color: var(--c-info);     }
+.n-swatch.neutral  { background: var(--c-neutral-bg);  border-color: var(--c-neutral);  }
+.n-swatch.terminal { background: var(--c-terminal-bg); border-color: var(--c-terminal); }
+
+/* ── DIAGRAM SECTION ─────────────────────────────────────────── */
+.diagram-section {
+  padding: 40px 52px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.section-header {
+  margin-bottom: 28px;
+}
+
+.section-eyebrow {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.section-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  max-width: 640px;
+}
+
+/* ── MERMAID RENDER AREA ─────────────────────────────────────── */
+.diagram-frame {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  overflow-x: auto;
+  box-shadow: var(--shadow-card);
+  position: relative;
+}
+
+.diagram-frame::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--c-info), transparent);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.mermaid {
+  display: flex;
+  justify-content: center;
+  min-height: 80px;
+}
+
+/* Override Mermaid SVG text for Chartis fonts */
+.mermaid svg {
+  font-family: var(--font-mono) !important;
+  background: transparent !important;
+}
+
+/* ── SOURCE CODE PANEL ───────────────────────────────────────── */
+.source-panel {
+  margin-top: 16px;
+}
+
+.source-toggle {
+  background: none;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.source-toggle:hover {
+  color: var(--c-info);
+  border-color: var(--c-info);
+}
+
+.source-code {
+  display: none;
+  margin-top: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.source-code.open { display: block; }
+
+.source-code pre {
+  padding: 20px 24px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--text-code);
+  white-space: pre;
+}
+
+.source-code pre .comment { color: var(--text-muted); }
+.source-code pre .keyword { color: var(--c-info); }
+.source-code pre .condition { color: var(--c-success); }
+
+/* ── STANDARDS REFERENCE SIDEBAR ────────────────────────────── */
+.standards-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.std-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+}
+
+.std-card-title {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-info);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.std-card-title::before {
+  content: '';
+  display: inline-block;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--c-info);
+}
+
+.std-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.std-list li {
+  font-size: 11px;
+  color: var(--text-secondary);
+  padding-left: 14px;
+  position: relative;
+  line-height: 1.5;
+}
+
+.std-list li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.std-list li code {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-mid);
+  border-radius: 2px;
+  padding: 1px 5px;
+  font-size: 10px;
+  color: var(--text-code);
+}
+
+/* ── TOKEN TABLE ─────────────────────────────────────────────── */
+.token-table-wrap {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-top: 16px;
+}
+
+.token-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.token-table th {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 10px 18px;
+  text-align: left;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.token-table td {
+  padding: 10px 18px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  vertical-align: middle;
+}
+
+.token-table tr:last-child td { border-bottom: none; }
+.token-table tr:nth-child(even) td { background: var(--bg-table-alt); }
+.token-table tr:hover td { background: var(--bg-raised); }
+
+.token-name  { color: var(--c-info) !important; font-weight: 500; }
+.token-value { color: var(--text-code) !important; }
+
+.color-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.swatch-box {
+  display: inline-block;
+  width: 14px; height: 14px;
+  border-radius: 3px;
+  border: 1px solid var(--border-mid);
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+/* ── CLASS DEF REFERENCE PANEL ───────────────────────────────── */
+.classdef-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-top: 16px;
+}
+
+.classdef-panel-header {
+  background: var(--bg-raised);
+  padding: 10px 20px;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.classdef-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0;
+}
+
+.classdef-row:last-child { border-bottom: none; }
+
+.cd-swatch {
+  width: 6px;
+  align-self: stretch;
+  flex-shrink: 0;
+}
+
+.cd-swatch.success  { background: var(--c-success);  }
+.cd-swatch.warning  { background: var(--c-warning);  }
+.cd-swatch.danger   { background: var(--c-danger);   }
+.cd-swatch.priority { background: var(--c-priority); }
+.cd-swatch.info     { background: var(--c-info);     }
+.cd-swatch.neutral  { background: var(--c-neutral);  }
+.cd-swatch.terminal { background: var(--c-terminal); }
+
+.cd-content {
+  padding: 11px 18px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex: 1;
+}
+
+.cd-name {
+  font-size: 11px;
+  font-weight: 600;
+  min-width: 72px;
+  flex-shrink: 0;
+}
+
+.cd-name.success  { color: var(--c-success);  }
+.cd-name.warning  { color: var(--c-warning);  }
+.cd-name.danger   { color: var(--c-danger);   }
+.cd-name.priority { color: var(--c-priority); }
+.cd-name.info     { color: var(--c-info);     }
+.cd-name.neutral  { color: var(--c-neutral);  }
+.cd-name.terminal { color: var(--c-terminal); }
+
+.cd-rule {
+  font-size: 10px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  flex: 1;
+}
+
+.cd-code {
+  font-size: 10px;
+  color: var(--text-code);
+  white-space: nowrap;
+  background: var(--bg-base);
+  border: 1px solid var(--border-mid);
+  border-radius: 3px;
+  padding: 2px 8px;
+  align-self: center;
+}
+
+/* ── FOOTER ──────────────────────────────────────────────────── */
+.page-footer {
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  padding: 14px 52px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.footer-brand { color: var(--text-secondary); }
+.footer-brand span { color: var(--c-info); }
+
+@media (max-width: 860px) {
+  .page-header, .diagram-section, .notation-bar, .page-footer { padding-left: 24px; padding-right: 24px; }
+  .standards-grid { grid-template-columns: 1fr; }
+  .cd-code { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE HEADER
+     Update: title, subtitle, and metadata fields per diagram
+     ════════════════════════════════════════════════════════════ -->
+<header class="page-header">
+  <div class="header-eyebrow">Chartis · Engineering Design</div>
+  <h1 class="page-title">Diagram <span class="accent">Renderer</span></h1>
+  <p class="page-subtitle">
+    Drop any Chartis-standard Mermaid diagram into the sections below.
+    Each diagram renders with the Chartis design token system automatically applied.
+  </p>
+
+  <!-- UPDATE THESE FIELDS FOR EACH DOCUMENT -->
+  <div class="meta-strip">
+    <div class="meta-item">
+      <div class="meta-label">Title</div>
+      <div class="meta-value"><strong>Your Diagram Title Here</strong></div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-label">Type</div>
+      <div class="meta-value">stateDiagram-v2</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-label">Author</div>
+      <div class="meta-value">Your Name</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-label">Date</div>
+      <div class="meta-value">2025-01-15</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-label">Version</div>
+      <div class="meta-value">v1.0</div>
+    </div>
+  </div>
+</header>
+
+<!-- NOTATION KEY -->
+<div class="notation-bar">
+  <span class="notation-heading">Node Classes</span>
+  <div class="notation-items">
+    <span class="n-item"><span class="n-swatch success"></span> success — normal / happy path</span>
+    <span class="n-item"><span class="n-swatch warning"></span> warning — degraded / waiting</span>
+    <span class="n-item"><span class="n-swatch danger"></span> danger — abort / fault / error</span>
+    <span class="n-item"><span class="n-swatch priority"></span> priority — escalation / STAT</span>
+    <span class="n-item"><span class="n-swatch info"></span> info — entry / intake</span>
+    <span class="n-item"><span class="n-swatch neutral"></span> neutral — default step</span>
+    <span class="n-item"><span class="n-swatch terminal"></span> terminal — final / end state</span>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     DIAGRAM SECTION — DUPLICATE THIS BLOCK FOR EACH DIAGRAM
+     ════════════════════════════════════════════════════════════ -->
+<section class="diagram-section">
+  <div class="section-header">
+    <!-- UPDATE PER DIAGRAM -->
+    <div class="section-eyebrow">stateDiagram-v2 · Example</div>
+    <h2 class="section-title">Paste Your Diagram Title Here</h2>
+    <p class="section-desc">Brief description of what this diagram shows and what phase or system it covers.</p>
+  </div>
+
+  <div class="diagram-frame">
+    <!-- ════════════════════════════════════════════════════════
+         PASTE YOUR MERMAID DSL HERE
+         Replace everything inside this div with your diagram.
+         Keep the class="mermaid" attribute.
+         ════════════════════════════════════════════════════════ -->
+    <div class="mermaid">
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "primaryColor":        "#152334",
+    "primaryTextColor":    "#e8eef4",
+    "primaryBorderColor":  "#38bdf8",
+    "lineColor":           "#4a6680",
+    "secondaryColor":      "#0d1825",
+    "tertiaryColor":       "#1a2b3d",
+    "background":          "#0d1825",
+    "mainBkg":             "#152334",
+    "nodeBorder":          "#38bdf8",
+    "clusterBkg":          "#111f2e",
+    "titleColor":          "#e8eef4",
+    "edgeLabelBackground": "#0d1825",
+    "transitionColor":     "#4a6680",
+    "fontFamily":          "Fira Code, monospace",
+    "fontSize":            "13px"
+  }
+}}%%
+stateDiagram-v2
+  %% ENTRY
+  [*] --> Initialize
+
+  Initialize --> SelfTest       : [ hardware checks complete ]
+  SelfTest   --> Idle           : [ all systems nominal ]
+  SelfTest   --> OutOfService   : [ critical fault detected ]
+  Idle       --> LowBatteryDock : [ battery level <= 20% ]
+  LowBatteryDock --> Idle       : [ battery charged > threshold ]
+  Idle       --> ReceiveTask    : [ delivery request received ]
+  ReceiveTask --> [*]           : [ mission dispatched ] %% EXIT: normal
+  OutOfService --> [*]          : [ robot offline ] %% EXIT: error
+    </div>
+  </div>
+
+  <!-- Source code toggle -->
+  <div class="source-panel">
+    <button class="source-toggle" onclick="toggleSource(this)">▷ Show Mermaid Source</button>
+    <div class="source-code">
+<pre><span class="comment">%% ─────────────────────────────────────────────────────────────
+%% CHARTIS DIAGRAM
+%% Title:       Startup & Readiness State Machine
+%% Type:        stateDiagram-v2
+%% Author:      Your Name
+%% Date:        2025-01-15
+%% Version:     v1.0
+%% Description: Phase 1 boot sequence and idle state management.
+%% ─────────────────────────────────────────────────────────────</span>
+
+<span class="comment">%%{init: { "theme": "base", "themeVariables": { ... } }}%%</span>
+
+stateDiagram-v2
+  <span class="comment">%% ENTRY</span>
+  [*] --> Initialize
+
+  Initialize --> SelfTest       : <span class="condition">[ hardware checks complete ]</span>
+  SelfTest   --> Idle           : <span class="condition">[ all systems nominal ]</span>
+  SelfTest   --> OutOfService   : <span class="condition">[ critical fault detected ]</span>
+  Idle       --> LowBatteryDock : <span class="condition">[ battery level &lt;= 20% ]</span>
+  LowBatteryDock --> Idle       : <span class="condition">[ battery charged &gt; threshold ]</span>
+  Idle       --> ReceiveTask    : <span class="condition">[ delivery request received ]</span>
+  ReceiveTask --> [*]           : <span class="condition">[ mission dispatched ]</span> <span class="comment">%% EXIT: normal</span>
+  OutOfService --> [*]          : <span class="condition">[ robot offline ]</span> <span class="comment">%% EXIT: error</span></pre>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     STANDARDS QUICK REFERENCE — always-on panel at the bottom
+     ════════════════════════════════════════════════════════════ -->
+<section class="diagram-section" style="background: var(--bg-surface);">
+  <div class="section-header">
+    <div class="section-eyebrow">Chartis Standards · Quick Reference</div>
+    <h2 class="section-title">Design Tokens &amp; Component Rules</h2>
+    <p class="section-desc">The canonical reference for node classes, edge labels, naming, and theme config. Keep this file open when authoring diagrams.</p>
+  </div>
+
+  <!-- classDef Reference -->
+  <div class="classdef-panel">
+    <div class="classdef-panel-header">Node Semantic Classes — Copy this classDef block into every diagram</div>
+
+    <div class="classdef-row">
+      <div class="cd-swatch success"></div>
+      <div class="cd-content">
+        <span class="cd-name success">::: success</span>
+        <span class="cd-rule">Normal path, confirmed states, happy path outcomes</span>
+        <code class="cd-code">fill:#1a3d2e,stroke:#2dd4a0,color:#2dd4a0</code>
+      </div>
+    </div>
+    <div class="classdef-row">
+      <div class="cd-swatch warning"></div>
+      <div class="cd-content">
+        <span class="cd-name warning">::: warning</span>
+        <span class="cd-rule">Degraded, waiting, retry, low-resource states</span>
+        <code class="cd-code">fill:#3d2e0a,stroke:#f59e0b,color:#f59e0b</code>
+      </div>
+    </div>
+    <div class="classdef-row">
+      <div class="cd-swatch danger"></div>
+      <div class="cd-content">
+        <span class="cd-name danger">::: danger</span>
+        <span class="cd-rule">Errors, aborts, faults, rejected states, final failures</span>
+        <code class="cd-code">fill:#3d0f0f,stroke:#ef4444,color:#ef4444</code>
+      </div>
+    </div>
+    <div class="classdef-row">
+      <div class="cd-swatch priority"></div>
+      <div class="cd-content">
+        <span class="cd-name priority">::: priority</span>
+        <span class="cd-rule">Escalations, STAT, urgent overrides, priority paths</span>
+        <code class="cd-code">fill:#2a1f3d,stroke:#a78bfa,color:#a78bfa</code>
+      </div>
+    </div>
+    <div class="classdef-row">
+      <div class="cd-swatch info"></div>
+      <div class="cd-content">
+        <span class="cd-name info">::: info</span>
+        <span class="cd-rule">Entry points, intake nodes, neutral processing steps</span>
+        <code class="cd-code">fill:#0f2233,stroke:#38bdf8,color:#38bdf8</code>
+      </div>
+    </div>
+    <div class="classdef-row">
+      <div class="cd-swatch neutral"></div>
+      <div class="cd-content">
+        <span class="cd-name neutral">::: neutral</span>
+        <span class="cd-rule">Default steps with no special semantic meaning</span>
+        <code class="cd-code">fill:#1a2b3d,stroke:#4a6680,color:#8ba3be</code>
+      </div>
+    </div>
+    <div class="classdef-row">
+      <div class="cd-swatch terminal"></div>
+      <div class="cd-content">
+        <span class="cd-name terminal">::: terminal</span>
+        <span class="cd-rule">Final states, end nodes, system offline</span>
+        <code class="cd-code">fill:#0d1825,stroke:#334155,color:#64748b</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- Standards Cards -->
+  <div class="standards-grid">
+    <div class="std-card">
+      <div class="std-card-title">Naming Conventions</div>
+      <ul class="std-list">
+        <li>Node IDs: <code>PascalCase</code> only — no hyphens or spaces</li>
+        <li>State labels: <code>STATE: Name</code></li>
+        <li>Process steps: <code>STEP: Name</code></li>
+        <li>Decisions: <code>DECISION: Name</code></li>
+        <li>Systems: <code>SYS: Name</code>, external: <code>EXT: Name</code></li>
+        <li>Phases: <code>PHASE N · Title</code></li>
+        <li>Actors/lanes: <code>ACTOR: Name</code></li>
+      </ul>
+    </div>
+
+    <div class="std-card">
+      <div class="std-card-title">Edge Label Rules</div>
+      <ul class="std-list">
+        <li>Always wrap in brackets: <code>-- [ condition ] --&gt;</code></li>
+        <li>Boolean: <code>[ valid = true ]</code> / <code>[ valid = false ]</code></li>
+        <li>Events: <code>[ event: name ]</code></li>
+        <li>Timeout: <code>[ timeout: 30s ]</code></li>
+        <li>Always-fire: <code>[ always ]</code></li>
+        <li>Error: <code>[ error: description ]</code></li>
+        <li>Never leave a decision fork unlabeled</li>
+      </ul>
+    </div>
+
+    <div class="std-card">
+      <div class="std-card-title">Annotation Rules</div>
+      <ul class="std-list">
+        <li>Mark entry: <code>%% ENTRY</code></li>
+        <li>Mark exits: <code>%% EXIT: normal</code> or <code>%% EXIT: error</code></li>
+        <li>Loop markers: <code>%% LOOP: description</code></li>
+        <li>Cross-refs: <code>%% REF: filename.mmd</code></li>
+        <li>Open questions: <code>%% TODO: note</code></li>
+        <li>All error paths must use <code>:::danger</code> class</li>
+        <li>Happy path must be traceable top-to-bottom</li>
+      </ul>
+    </div>
+
+    <div class="std-card">
+      <div class="std-card-title">File Naming</div>
+      <ul class="std-list">
+        <li>State machine: <code>[system]-state-v1.mmd</code></li>
+        <li>Process flow: <code>[process]-flow-v1.mmd</code></li>
+        <li>Sequence: <code>[interaction]-seq-v1.mmd</code></li>
+        <li>Architecture: <code>[system]-arch-v1.mmd</code></li>
+        <li>Swimlane: <code>[process]-swimlane-v1.mmd</code></li>
+        <li>HTML render: <code>[name]-rendered-v1.html</code></li>
+        <li>Increment version on breaking changes</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Design Token Table -->
+  <div class="token-table-wrap" style="margin-top:24px;">
+    <table class="token-table">
+      <thead>
+        <tr>
+          <th>Token</th>
+          <th>Value</th>
+          <th>Color</th>
+          <th>Used For</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="token-name">--c-success</td>     <td class="token-value">#2dd4a0</td><td><div class="color-swatch"><div class="swatch-box" style="background:#2dd4a0;border-color:#2dd4a0;"></div></div></td><td>Success/normal state stroke &amp; text</td></tr>
+        <tr><td class="token-name">--c-warning</td>     <td class="token-value">#f59e0b</td><td><div class="color-swatch"><div class="swatch-box" style="background:#f59e0b;border-color:#f59e0b;"></div></div></td><td>Warning/degraded state</td></tr>
+        <tr><td class="token-name">--c-danger</td>      <td class="token-value">#ef4444</td><td><div class="color-swatch"><div class="swatch-box" style="background:#ef4444;border-color:#ef4444;"></div></div></td><td>Error/abort/fault state</td></tr>
+        <tr><td class="token-name">--c-priority</td>    <td class="token-value">#a78bfa</td><td><div class="color-swatch"><div class="swatch-box" style="background:#a78bfa;border-color:#a78bfa;"></div></div></td><td>STAT/escalation/override</td></tr>
+        <tr><td class="token-name">--c-info</td>        <td class="token-value">#38bdf8</td><td><div class="color-swatch"><div class="swatch-box" style="background:#38bdf8;border-color:#38bdf8;"></div></div></td><td>Entry/intake/info state</td></tr>
+        <tr><td class="token-name">--c-neutral</td>     <td class="token-value">#4a6680</td><td><div class="color-swatch"><div class="swatch-box" style="background:#4a6680;border-color:#4a6680;"></div></div></td><td>Default unclassified nodes</td></tr>
+        <tr><td class="token-name">--c-terminal</td>    <td class="token-value">#64748b</td><td><div class="color-swatch"><div class="swatch-box" style="background:#64748b;border-color:#64748b;"></div></div></td><td>End/offline/out-of-service</td></tr>
+        <tr><td class="token-name">--bg-base</td>       <td class="token-value">#0d1825</td><td><div class="color-swatch"><div class="swatch-box" style="background:#0d1825;border-color:#4a6680;"></div></div></td><td>Page/canvas background</td></tr>
+        <tr><td class="token-name">--bg-card</td>       <td class="token-value">#152334</td><td><div class="color-swatch"><div class="swatch-box" style="background:#152334;border-color:#4a6680;"></div></div></td><td>Node fill (default/info)</td></tr>
+        <tr><td class="token-name">--text-primary</td>  <td class="token-value">#e8eef4</td><td><div class="color-swatch"><div class="swatch-box" style="background:#e8eef4;border-color:#8ba3be;"></div></div></td><td>Primary text</td></tr>
+        <tr><td class="token-name">--font-mono</td>     <td class="token-value">Fira Code</td><td>—</td><td>All diagram text</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer class="page-footer">
+  <span class="footer-brand">Chartis <span>·</span> Engineering Design</span>
+  <span>Diagram Standards System · v1.0</span>
+  <span>chartis-theme.html</span>
+</footer>
+
+<script>
+  // Initialize Mermaid with Chartis defaults
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    securityLevel: 'loose',
+    themeVariables: {
+      primaryColor:        '#152334',
+      primaryTextColor:    '#e8eef4',
+      primaryBorderColor:  '#38bdf8',
+      lineColor:           '#4a6680',
+      secondaryColor:      '#0d1825',
+      tertiaryColor:       '#1a2b3d',
+      background:          '#0d1825',
+      mainBkg:             '#152334',
+      nodeBorder:          '#38bdf8',
+      clusterBkg:          '#111f2e',
+      titleColor:          '#e8eef4',
+      edgeLabelBackground: '#0d1825',
+      transitionColor:     '#4a6680',
+      fontFamily:          'Fira Code, monospace',
+      fontSize:            '13px'
+    }
+  });
+
+  // Source code toggle
+  function toggleSource(btn) {
+    const panel = btn.nextElementSibling;
+    const open = panel.classList.toggle('open');
+    btn.textContent = open ? '▽ Hide Mermaid Source' : '▷ Show Mermaid Source';
+  }
+</script>
+</body>
+</html>

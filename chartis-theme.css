@@ -1,0 +1,513 @@
+/*
+ * Chartis Design System — Theme
+ * Microsoft Fluent Design color tokens · Segoe UI typography
+ * Process Area palettes · Node type shapes · Arrow styles · Status badges
+ *
+ * Load AFTER diagram-studio.html's inline <style> block so these rules win
+ * at equal specificity. Only SVG-internal overrides use !important because
+ * the Mermaid renderer injects inline styles on SVG elements.
+ *
+ * Sections:
+ *   1. Fluent Design token layer (CSS custom properties)
+ *   2. Segoe UI typography overrides
+ *   3. Status badge palette (Fluent-aligned)
+ *   4. Process Area SVG canvas themes  [data-area=...]
+ *   5. Node type overrides             .node.process / .decision / .system / .datastore
+ *   6. Arrow relationship styles       .edgePath[data-rel=...]
+ *   7. Diagram wrapper status accent
+ *   8. Fluent-aligned UI chrome refinements
+ */
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   1. FLUENT DESIGN TOKEN LAYER
+   Source: Microsoft Fluent 2 color ramp + semantic layer, adapted dark-mode
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  /* ── Fluent Neutral ramp (dark-mode) ── */
+  --fluent-n-0:   #ffffff;
+  --fluent-n-10:  #fafafa;
+  --fluent-n-20:  #f5f5f5;
+  --fluent-n-40:  #ebebeb;
+  --fluent-n-60:  #d6d6d6;
+  --fluent-n-80:  #c2c2c2;
+  --fluent-n-100: #adadad;
+  --fluent-n-140: #858585;
+  --fluent-n-160: #707070;
+  --fluent-n-180: #5c5c5c;
+  --fluent-n-200: #474747;
+  --fluent-n-700: #1a1a1a;
+  --fluent-n-800: #141414;
+  --fluent-n-900: #0f0f0f;
+
+  /* ── Fluent brand palettes ── */
+  /* Communication Blue: primary brand colour for SAP / info */
+  --fluent-blue-10:  #ebf3fc;
+  --fluent-blue-30:  #a9d3f2;
+  --fluent-blue-50:  #60aadc;
+  --fluent-blue-70:  #2899f5;
+  --fluent-blue-80:  #0078d4;   /* Fluent "Communication Blue" */
+  --fluent-blue-100: #106ebe;
+  --fluent-blue-120: #005a9e;
+  --fluent-blue-150: #003966;
+
+  /* Green: Finance / success semantic */
+  --fluent-green-10:  #edfaed;
+  --fluent-green-50:  #54b054;
+  --fluent-green-70:  #107c10;  /* Fluent "Success Green" */
+  --fluent-green-100: #0b5a0b;
+  --fluent-green-150: #063006;
+
+  /* Gold: Federal / warning semantic */
+  --fluent-gold-10:   #fef9e7;
+  --fluent-gold-50:   #e8c84a;
+  --fluent-gold-70:   #c19c00;  /* Fluent "Warning Gold" */
+  --fluent-gold-100:  #986f0b;
+  --fluent-gold-150:  #4d3800;
+
+  /* Purple: Engineering / informational */
+  --fluent-purple-10:  #f4f0ff;
+  --fluent-purple-50:  #c0a0f0;
+  --fluent-purple-70:  #8764b8;  /* Fluent "Grape" */
+  --fluent-purple-100: #6b4fa0;
+  --fluent-purple-150: #3b2a5e;
+
+  /* Red: Error semantic */
+  --fluent-red-10:   #fdf3f4;
+  --fluent-red-50:   #e63946;
+  --fluent-red-70:   #a4262c;
+  --fluent-red-100:  #6e0811;
+
+  /* Teal: Chartis accent / Azure services */
+  --fluent-teal-70:  #00b7c3;
+  --fluent-teal-80:  #00b4d8;
+  --fluent-teal-100: #008892;
+
+  /* ── Semantic token aliases ── */
+  --token-color-brand-primary:    var(--fluent-teal-80);
+  --token-color-success:          var(--fluent-green-50);
+  --token-color-warning:          var(--fluent-gold-50);
+  --token-color-error:            var(--fluent-red-50);
+  --token-color-info:             var(--fluent-blue-70);
+
+  /* ── Process Area primaries ── */
+  --area-sap-primary:             var(--fluent-blue-80);
+  --area-sap-surface:             #1e3a5f;
+  --area-sap-bg:                  #0d2137;
+  --area-sap-text:                #e8f4f8;
+  --area-sap-edge:                #3a95d4;
+
+  --area-finance-primary:         var(--fluent-green-70);
+  --area-finance-surface:         #1a3a22;
+  --area-finance-bg:              #0d2010;
+  --area-finance-text:            #e8f8ec;
+  --area-finance-edge:            #3aaa3a;
+
+  --area-federal-primary:         var(--fluent-gold-70);
+  --area-federal-surface:         #2e2800;
+  --area-federal-bg:              #1e1a00;
+  --area-federal-text:            #f8f0cc;
+  --area-federal-edge:            #d4aa40;
+
+  --area-engineering-primary:     var(--fluent-purple-70);
+  --area-engineering-surface:     #2e1a4e;
+  --area-engineering-bg:          #1a0d2e;
+  --area-engineering-text:        #f0e8ff;
+  --area-engineering-edge:        #a080d4;
+
+  /* ── Node type tokens ── */
+  --node-process-fill:            #1e3a5f;
+  --node-process-stroke:          var(--fluent-teal-80);
+  --node-process-text:            #e8f4f8;
+
+  --node-decision-fill:           #1a2a40;
+  --node-decision-stroke:         var(--fluent-gold-50);
+  --node-decision-text:           #e8f4f8;
+
+  --node-system-fill:             #1a1a2e;
+  --node-system-stroke:           var(--fluent-purple-70);
+  --node-system-text:             #e8f4f8;
+
+  --node-datastore-fill:          #0d1e14;
+  --node-datastore-stroke:        var(--fluent-green-70);
+  --node-datastore-text:          #e8f4f8;
+
+  --node-success-fill:            #1e3a2a;
+  --node-success-stroke:          var(--fluent-green-50);
+
+  --node-warning-fill:            #3a2a0d;
+  --node-warning-stroke:          var(--fluent-gold-50);
+
+  --node-error-fill:              #3a1010;
+  --node-error-stroke:            var(--fluent-red-50);
+
+  --node-external-fill:           #1a1a26;
+  --node-external-stroke:         #7a9eb8;
+
+  /* ── Arrow relationship tokens ── */
+  --arrow-default-color:          #4a8aaa;
+  --arrow-async-color:            var(--fluent-purple-70);
+  --arrow-critical-color:         var(--fluent-gold-70);
+  --arrow-data-color:             var(--fluent-green-70);
+  --arrow-trigger-color:          var(--fluent-blue-80);
+
+  /* ── Status badge tokens ── */
+  --badge-approved-bg:            rgba(16, 124, 16, 0.13);
+  --badge-approved-border:        rgba(16, 124, 16, 0.42);
+  --badge-approved-text:          #6ccb6c;
+
+  --badge-draft-bg:               rgba(193, 156, 0, 0.13);
+  --badge-draft-border:           rgba(193, 156, 0, 0.42);
+  --badge-draft-text:             #e8c84a;
+
+  --badge-archived-bg:            rgba(122, 158, 184, 0.10);
+  --badge-archived-border:        #2a4a6b;
+  --badge-archived-text:          #7a9eb8;
+
+  --badge-ingested-bg:            rgba(135, 100, 184, 0.13);
+  --badge-ingested-border:        rgba(135, 100, 184, 0.42);
+  --badge-ingested-text:          #c0a0f0;
+
+  /* ── Fluent elevation shadows (dark) ── */
+  --fluent-shadow-2:  0 1px 2px rgba(0,0,0,0.30), 0 0 2px rgba(0,0,0,0.25);
+  --fluent-shadow-4:  0 2px 4px rgba(0,0,0,0.36), 0 0 2px rgba(0,0,0,0.28);
+  --fluent-shadow-8:  0 4px 8px rgba(0,0,0,0.44), 0 0 4px rgba(0,0,0,0.30);
+  --fluent-shadow-16: 0 8px 16px rgba(0,0,0,0.52), 0 0 6px rgba(0,0,0,0.32);
+  --fluent-shadow-64: 0 32px 64px rgba(0,0,0,0.64), 0 0 16px rgba(0,0,0,0.36);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   2. SEGOE UI TYPOGRAPHY
+   Full Segoe UI Variable stack with Fluent type scale utilities
+   ═══════════════════════════════════════════════════════════════════════════ */
+body,
+button,
+input,
+textarea,
+select,
+.tooltip,
+.changelog,
+.dropdown-menu {
+  font-family:
+    'Segoe UI Variable',
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Monospace — Cascadia is the Fluent-native mono */
+code,
+pre,
+.editor-textarea,
+.err-box,
+var {
+  font-family:
+    'Cascadia Code',
+    'Cascadia Mono',
+    'Fira Code',
+    Consolas,
+    'Courier New',
+    monospace;
+}
+
+/* Fluent 2 type scale utility classes */
+.fl-caption        { font-size: 12px; line-height: 16px; font-weight: 400; }
+.fl-caption-strong { font-size: 12px; line-height: 16px; font-weight: 600; }
+.fl-body           { font-size: 14px; line-height: 20px; font-weight: 400; }
+.fl-body-strong    { font-size: 14px; line-height: 20px; font-weight: 600; }
+.fl-body-large     { font-size: 16px; line-height: 22px; font-weight: 400; }
+.fl-subtitle       { font-size: 20px; line-height: 28px; font-weight: 600; }
+.fl-title          { font-size: 28px; line-height: 36px; font-weight: 600; }
+.fl-title-large    { font-size: 40px; line-height: 52px; font-weight: 600; }
+.fl-display        { font-size: 68px; line-height: 92px; font-weight: 600; }
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   3. STATUS BADGE PALETTE  (Fluent-aligned, overrides inline styles)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  font-family: 'Segoe UI Variable', 'Segoe UI', sans-serif;
+  line-height: 16px;
+}
+
+.b-approved {
+  background: var(--badge-approved-bg);
+  color:       var(--badge-approved-text);
+  border: 1px solid var(--badge-approved-border);
+}
+.b-draft {
+  background: var(--badge-draft-bg);
+  color:       var(--badge-draft-text);
+  border: 1px solid var(--badge-draft-border);
+}
+.b-archived {
+  background: var(--badge-archived-bg);
+  color:       var(--badge-archived-text);
+  border: 1px solid var(--badge-archived-border);
+}
+.b-ingested {
+  background: var(--badge-ingested-bg);
+  color:       var(--badge-ingested-text);
+  border: 1px solid var(--badge-ingested-border);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   4. PROCESS AREA SVG CANVAS THEMES
+   Applied when ChartisTheme.applyPostRender() sets data-area on the SVG.
+   Overrides Mermaid's inline stroke/fill on shape borders + edge paths.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── SAP — Communication Blue ── */
+#diagram-output svg[data-area="sap"] .node:not(.process):not(.decision):not(.system):not(.datastore) rect,
+#diagram-output svg[data-area="sap"] .node:not(.process):not(.decision):not(.system):not(.datastore) polygon,
+#diagram-output svg[data-area="sap"] .node:not(.process):not(.decision):not(.system):not(.datastore) ellipse,
+#diagram-output svg[data-area="sap"] .node:not(.process):not(.decision):not(.system):not(.datastore) circle {
+  stroke: var(--area-sap-primary) !important;
+}
+#diagram-output svg[data-area="sap"] .edgePath path,
+#diagram-output svg[data-area="sap"] .flowchart-link {
+  stroke: var(--area-sap-edge) !important;
+}
+#diagram-output svg[data-area="sap"] marker path {
+  fill: var(--area-sap-edge) !important;
+}
+
+/* ── Finance — Fluent Green ── */
+#diagram-output svg[data-area="finance"] .node:not(.process):not(.decision):not(.system):not(.datastore) rect,
+#diagram-output svg[data-area="finance"] .node:not(.process):not(.decision):not(.system):not(.datastore) polygon,
+#diagram-output svg[data-area="finance"] .node:not(.process):not(.decision):not(.system):not(.datastore) ellipse,
+#diagram-output svg[data-area="finance"] .node:not(.process):not(.decision):not(.system):not(.datastore) circle {
+  stroke: var(--area-finance-primary) !important;
+}
+#diagram-output svg[data-area="finance"] .edgePath path,
+#diagram-output svg[data-area="finance"] .flowchart-link {
+  stroke: var(--area-finance-edge) !important;
+}
+#diagram-output svg[data-area="finance"] marker path {
+  fill: var(--area-finance-edge) !important;
+}
+
+/* ── Federal — Gold ── */
+#diagram-output svg[data-area="federal"] .node:not(.process):not(.decision):not(.system):not(.datastore) rect,
+#diagram-output svg[data-area="federal"] .node:not(.process):not(.decision):not(.system):not(.datastore) polygon,
+#diagram-output svg[data-area="federal"] .node:not(.process):not(.decision):not(.system):not(.datastore) ellipse,
+#diagram-output svg[data-area="federal"] .node:not(.process):not(.decision):not(.system):not(.datastore) circle {
+  stroke: var(--area-federal-primary) !important;
+}
+#diagram-output svg[data-area="federal"] .edgePath path,
+#diagram-output svg[data-area="federal"] .flowchart-link {
+  stroke: var(--area-federal-edge) !important;
+}
+#diagram-output svg[data-area="federal"] marker path {
+  fill: var(--area-federal-edge) !important;
+}
+
+/* ── Engineering — Fluent Purple ── */
+#diagram-output svg[data-area="engineering"] .node:not(.process):not(.decision):not(.system):not(.datastore) rect,
+#diagram-output svg[data-area="engineering"] .node:not(.process):not(.decision):not(.system):not(.datastore) polygon,
+#diagram-output svg[data-area="engineering"] .node:not(.process):not(.decision):not(.system):not(.datastore) ellipse,
+#diagram-output svg[data-area="engineering"] .node:not(.process):not(.decision):not(.system):not(.datastore) circle {
+  stroke: var(--area-engineering-primary) !important;
+}
+#diagram-output svg[data-area="engineering"] .edgePath path,
+#diagram-output svg[data-area="engineering"] .flowchart-link {
+  stroke: var(--area-engineering-edge) !important;
+}
+#diagram-output svg[data-area="engineering"] marker path {
+  fill: var(--area-engineering-edge) !important;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   5. NODE TYPE OVERRIDES
+   Applied when Mermaid classDefs :::process / :::decision / :::system /
+   :::datastore are present (injected by ChartisTheme.injectTheme when absent).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Process — rounded fill, teal border, standard weight */
+#diagram-output .node.process rect,
+#diagram-output .node.process polygon,
+#diagram-output .node.process ellipse {
+  fill:         var(--node-process-fill)   !important;
+  stroke:       var(--node-process-stroke) !important;
+  stroke-width: 1.5px                      !important;
+}
+#diagram-output .node.process .label {
+  color: var(--node-process-text) !important;
+}
+
+/* Decision — diamond, gold dashed border, slightly elevated fill */
+#diagram-output .node.decision rect,
+#diagram-output .node.decision polygon {
+  fill:             var(--node-decision-fill)   !important;
+  stroke:           var(--node-decision-stroke) !important;
+  stroke-width:     2px                         !important;
+  stroke-dasharray: none                        !important;
+}
+#diagram-output .node.decision .label {
+  color: var(--node-decision-text) !important;
+}
+
+/* System — dark fill, purple dashed border (service/integration boundary) */
+#diagram-output .node.system rect,
+#diagram-output .node.system polygon,
+#diagram-output .node.system ellipse {
+  fill:             var(--node-system-fill)   !important;
+  stroke:           var(--node-system-stroke) !important;
+  stroke-width:     1.5px                     !important;
+  stroke-dasharray: 5 3                       !important;
+}
+#diagram-output .node.system .label {
+  color: var(--node-system-text) !important;
+}
+
+/* DataStore — green border, dark fill (data at rest) */
+#diagram-output .node.datastore rect,
+#diagram-output .node.datastore polygon,
+#diagram-output .node.datastore ellipse {
+  fill:         var(--node-datastore-fill)   !important;
+  stroke:       var(--node-datastore-stroke) !important;
+  stroke-width: 1.5px                        !important;
+}
+#diagram-output .node.datastore .label {
+  color: var(--node-datastore-text) !important;
+}
+
+/* External — dim, small dashes (out-of-scope system) */
+#diagram-output .node.external rect,
+#diagram-output .node.external polygon,
+#diagram-output .node.external ellipse {
+  fill:             var(--node-external-fill)   !important;
+  stroke:           var(--node-external-stroke) !important;
+  stroke-width:     1px                         !important;
+  stroke-dasharray: 7 3                         !important;
+  opacity:          0.8                         !important;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   6. ARROW RELATIONSHIP STYLES
+   ChartisTheme.applyPostRender() sets data-rel on .edgePath elements when
+   the edge label contains a matching keyword.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Async / event-driven — purple dashed, thinner */
+#diagram-output .edgePath[data-rel="async"] path,
+#diagram-output [data-rel="async"].flowchart-link {
+  stroke:           var(--arrow-async-color) !important;
+  stroke-dasharray: 8 4                      !important;
+  stroke-width:     1.5px                    !important;
+}
+#diagram-output .edgePath[data-rel="async"] marker path {
+  fill: var(--arrow-async-color) !important;
+}
+
+/* Critical / mandatory / compliance — gold, heavier stroke */
+#diagram-output .edgePath[data-rel="critical"] path,
+#diagram-output [data-rel="critical"].flowchart-link {
+  stroke:       var(--arrow-critical-color) !important;
+  stroke-width: 2.5px                       !important;
+}
+#diagram-output .edgePath[data-rel="critical"] marker path {
+  fill: var(--arrow-critical-color) !important;
+}
+
+/* Data pipeline — green (data flowing between stores/systems) */
+#diagram-output .edgePath[data-rel="data"] path,
+#diagram-output [data-rel="data"].flowchart-link {
+  stroke:       var(--arrow-data-color) !important;
+  stroke-width: 1.5px                   !important;
+}
+#diagram-output .edgePath[data-rel="data"] marker path {
+  fill: var(--arrow-data-color) !important;
+}
+
+/* Trigger / invocation — Communication Blue */
+#diagram-output .edgePath[data-rel="trigger"] path,
+#diagram-output [data-rel="trigger"].flowchart-link {
+  stroke:       var(--arrow-trigger-color) !important;
+  stroke-width: 1.5px                      !important;
+}
+#diagram-output .edgePath[data-rel="trigger"] marker path {
+  fill: var(--arrow-trigger-color) !important;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   7. DIAGRAM WRAPPER STATUS ACCENT
+   Thin left-border on the renderer pane keyed to diagram status.
+   Set via --current-status-color in ChartisTheme.applyPostRender().
+   ═══════════════════════════════════════════════════════════════════════════ */
+#diagram-output {
+  --current-status-color: transparent;
+  border-left: 2px solid var(--current-status-color);
+  transition: border-color 0.3s ease;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   8. FLUENT-ALIGNED UI CHROME REFINEMENTS
+   Tightens up dialog surfaces, dropdowns, tooltips, and buttons to match
+   Fluent 2 depth + layering conventions.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Fluent elevation on floating surfaces */
+.tooltip {
+  box-shadow: var(--fluent-shadow-16);
+  border-radius: 6px;
+}
+.dropdown-menu {
+  box-shadow: var(--fluent-shadow-8);
+  border-radius: 6px;
+}
+.toast {
+  box-shadow: var(--fluent-shadow-8);
+}
+
+/* Active/focus ring on buttons — Fluent focus indicator */
+.btn:focus-visible,
+.btn-icon:focus-visible,
+.search-input:focus-visible {
+  outline: 2px solid var(--fluent-teal-80);
+  outline-offset: 2px;
+}
+
+/* Changelog panel: tighter Fluent body typography */
+.changelog {
+  font-size: 12px;
+  line-height: 18px;
+}
+.cl-key {
+  font-weight: 600;
+  letter-spacing: 0.1px;
+}
+
+/* Area indicator pill — shown in pane-label when data-area is active */
+.area-pill {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.area-pill[data-area="sap"]         { background: rgba(0,120,212,0.18);  color: var(--fluent-blue-70);     border: 1px solid rgba(0,120,212,0.35); }
+.area-pill[data-area="finance"]     { background: rgba(16,124,16,0.16);  color: var(--fluent-green-50);    border: 1px solid rgba(16,124,16,0.35); }
+.area-pill[data-area="federal"]     { background: rgba(193,156,0,0.16);  color: var(--fluent-gold-50);     border: 1px solid rgba(193,156,0,0.35); }
+.area-pill[data-area="engineering"] { background: rgba(135,100,184,0.16); color: var(--fluent-purple-50);  border: 1px solid rgba(135,100,184,0.35); }
